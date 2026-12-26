@@ -1,0 +1,3685 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0B1020" />
+  <title>9 UPPER 瞎掰王 · 香港派對連線版</title>
+
+  <!-- Exact-version HTTPS CDNs per hk-party-hub-builder -->
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mqtt@5.17.0/dist/mqtt.min.js"></script>
+
+  <style>
+    :root {
+      --bg-deep: #0b1020;
+      --bg-card: rgba(20, 29, 56, 0.86);
+      --neon-gold: #facc15;
+      --neon-pink: #ff2e63;
+      --neon-cyan: #00e5ff;
+      --neon-green: #10b981;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      background: radial-gradient(circle at 15% 10%, #1d2a56 0%, #0b1020 55%, #070a15 100%);
+      color: #f8fafc;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      overflow-x: hidden;
+      touch-action: manipulation;
+    }
+
+    .safe-top { padding-top: max(0.75rem, env(safe-area-inset-top)); }
+    .safe-bottom { padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
+
+    .glass {
+      background: var(--bg-card);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+    }
+
+    .neon-title {
+      text-shadow: 0 0 18px rgba(250, 204, 21, 0.45), 0 4px 0 rgba(255, 46, 99, 0.85);
+    }
+
+    .neon-cyan-glow {
+      box-shadow: 0 0 24px rgba(0, 229, 255, 0.25);
+    }
+
+    .neon-pink-glow {
+      box-shadow: 0 0 28px rgba(255, 46, 99, 0.35);
+    }
+
+    .neon-gold-glow {
+      box-shadow: 0 0 28px rgba(250, 204, 21, 0.3);
+    }
+
+    /* Hold-to-reveal anti-peek card */
+    .secret-veil {
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      transition: transform 0.16s ease, box-shadow 0.2s ease;
+    }
+    .secret-veil:active {
+      transform: scale(0.985);
+    }
+
+    /* Dramatic Shut Up Stamp Animation */
+    @keyframes shutUpSlam {
+      0% { transform: scale(3.2) rotate(-24deg); opacity: 0; }
+      55% { transform: scale(0.92) rotate(-9deg); opacity: 1; }
+      75% { transform: scale(1.06) rotate(-11deg); opacity: 1; }
+      100% { transform: scale(1) rotate(-10deg); opacity: 1; }
+    }
+    .shutup-stamp {
+      animation: shutUpSlam 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      border: 8px solid #ff2e63;
+      box-shadow: 0 0 60px rgba(255, 46, 99, 0.75), inset 0 0 25px rgba(255, 46, 99, 0.4);
+      text-shadow: 0 6px 0 #7f1d1d, 0 0 28px rgba(250, 204, 21, 0.7);
+    }
+
+    @keyframes screenShake {
+      0%, 100% { transform: translate(0, 0); }
+      15% { transform: translate(-10px, 6px); }
+      30% { transform: translate(10px, -6px); }
+      45% { transform: translate(-8px, -5px); }
+      60% { transform: translate(8px, 5px); }
+      75% { transform: translate(-4px, 2px); }
+    }
+    .shake-now {
+      animation: screenShake 0.45s ease-in-out;
+    }
+
+    /* Danmaku floating reactions */
+    @keyframes danmakuFloat {
+      0% { transform: translateX(0); opacity: 0; }
+      8% { opacity: 1; }
+      90% { opacity: 1; }
+      100% { transform: translateX(-115vw); opacity: 0; }
+    }
+    .danmaku-item {
+      position: fixed;
+      right: -220px;
+      z-index: 65;
+      pointer-events: none;
+      white-space: nowrap;
+      animation: danmakuFloat 6.2s linear forwards;
+    }
+
+    /* Flashing approval badge */
+    @keyframes pulseUrgent {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.7); }
+      50% { transform: scale(1.06); box-shadow: 0 0 0 10px rgba(250, 204, 21, 0); }
+    }
+    .pulse-urgent {
+      animation: pulseUrgent 1.2s infinite;
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.4); }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 999px; }
+
+    /* QR container crisp white frame */
+    #qrContainer img, #qrContainer canvas,
+    #modalQrContainer img, #modalQrContainer canvas {
+      margin: 0 auto;
+      display: block;
+      border-radius: 0.75rem;
+    }
+
+    .hidden-el { display: none !important; }
+  </style>
+</head>
+<body class="antialiased selection:bg-pink-500 selection:text-white">
+
+  <!-- Danmaku Reaction Layer -->
+  <div id="danmakuLayer" aria-hidden="true"></div>
+
+  <!-- Toast Notification Stack -->
+  <div id="toastStack" class="fixed top-4 right-4 z-[90] flex flex-col gap-2 max-w-sm w-[calc(100vw-2rem)] pointer-events-none"></div>
+
+  <!-- Global Pending Join Approval Banner (Admin only) -->
+  <div id="globalApprovalBanner" class="hidden-el fixed top-3 left-1/2 -translate-x-1/2 z-[80] w-[min(94vw,680px)] bg-amber-400 text-slate-950 rounded-2xl shadow-2xl px-4 py-3 border-2 border-amber-200 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-2.5 font-extrabold text-sm sm:text-base">
+      <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-slate-950 text-amber-300 text-lg">🔔</span>
+      <span id="globalApprovalText">有新玩家申請入房！</span>
+    </div>
+    <div class="flex items-center gap-2">
+      <button onclick="openPendingModal()" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white font-bold text-xs sm:text-sm hover:bg-slate-800 active:scale-95 transition">逐個審批</button>
+      <button onclick="approveAllPending()" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 text-white font-extrabold text-xs sm:text-sm hover:bg-emerald-500 active:scale-95 transition shadow">✅ 一鍵全部批核</button>
+    </div>
+  </div>
+
+  <!-- Dramatic "收皮啦！" Full-Screen Overlay -->
+  <div id="shutUpOverlay" class="hidden-el fixed inset-0 z-[85] bg-slate-950/85 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center">
+    <div class="shutup-stamp bg-gradient-to-br from-rose-600 via-red-600 to-amber-500 text-white px-8 sm:px-14 py-6 sm:py-8 rounded-3xl">
+      <div class="text-xs sm:text-base font-black tracking-[0.25em] text-amber-200 mb-1">✋ 諗樣發出最高指令</div>
+      <div class="text-5xl sm:text-8xl font-black tracking-tight">收皮啦！！</div>
+    </div>
+    <div id="shutUpSubtitle" class="mt-7 text-xl sm:text-3xl font-extrabold text-amber-300 drop-shadow-lg"></div>
+    <div class="mt-2 text-sm sm:text-lg text-slate-300 font-semibold">即刻收聲！跳去下一位發言！</div>
+    <button onclick="dismissShutUpOverlay()" class="mt-6 px-6 py-2.5 rounded-full bg-white/15 hover:bg-white/25 text-white font-bold text-sm border border-white/25">繼續（自動關閉）</button>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- ADMIN HOST SHELL (#adminShell) — Direct URL without #join=              -->
+  <!-- ====================================================================== -->
+  <div id="adminShell" class="hidden-el min-h-[100dvh] flex flex-col safe-top safe-bottom">
+    <!-- Top Bar -->
+    <header class="sticky top-0 z-40 glass border-b border-white/10 px-3 sm:px-6 py-2.5">
+      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2.5">
+        <!-- Brand -->
+        <div class="flex items-center gap-3">
+          <button onclick="confirmReturnLobby()" class="flex items-center gap-2.5 group text-left">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-pink-600 flex items-center justify-center font-black text-slate-950 text-lg shadow-lg group-hover:scale-105 transition">9U</div>
+            <div>
+              <div class="font-black text-base sm:text-lg leading-tight tracking-tight flex items-center gap-1.5">
+                <span class="text-amber-300">9 UPPER</span>
+                <span class="text-pink-400">瞎掰王</span>
+              </div>
+              <div id="hostModeBadge" class="text-[11px] font-bold text-cyan-300">📡 多人手機連線模式</div>
+            </div>
+          </button>
+        </div>
+
+        <!-- Room PIN & Connection Status -->
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Mode Toggle -->
+          <div class="inline-flex rounded-xl bg-slate-900/80 p-1 border border-white/10 text-xs font-bold">
+            <button id="btnModeOnline" onclick="switchPlayMode('online')" class="px-2.5 py-1.5 rounded-lg transition">📡 手機連線</button>
+            <button id="btnModeLocal" onclick="switchPlayMode('local')" class="px-2.5 py-1.5 rounded-lg transition">📱 單機輪傳</button>
+          </div>
+
+          <!-- PIN & QR Trigger (Online only) -->
+          <button id="headerPinBtn" onclick="openQrModal()" class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-900/90 border border-cyan-400/40 hover:border-cyan-300 transition">
+            <span id="hostMqttDot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
+            <span class="text-xs text-slate-400 font-semibold">房號</span>
+            <span id="headerPinValue" class="font-mono font-black text-sm sm:text-base tracking-widest text-cyan-300">------</span>
+            <span class="text-xs bg-cyan-500/20 text-cyan-200 px-1.5 py-0.5 rounded-md font-bold">QR</span>
+          </button>
+
+          <!-- Pending Approval Flashing Badge -->
+          <button id="headerPendingBtn" onclick="openPendingModal()" class="hidden-el pulse-urgent flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-400 text-slate-950 font-black text-xs sm:text-sm">
+            <span>🔔 待批核</span>
+            <span id="headerPendingCount" class="px-1.5 py-0.5 rounded-full bg-slate-950 text-amber-300 text-xs">0</span>
+          </button>
+
+          <!-- Quick Utility Buttons -->
+          <button onclick="openDeckModal()" class="px-2.5 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-white/10 text-xs font-bold text-slate-200 flex items-center gap-1.5" title="管理題庫">
+            <span>🃏</span><span class="hidden sm:inline">題庫</span>
+            <span id="headerDeckCount" class="text-[11px] bg-white/10 px-1.5 rounded">0</span>
+          </button>
+          <button id="headerNetBtn" onclick="openNetworkModal()" class="px-2.5 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-white/10 text-xs font-bold text-slate-200" title="連線節點">🌐</button>
+          <button id="headerMuteBtn" onclick="toggleMute()" class="px-2.5 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-white/10 text-xs font-bold text-slate-200" title="音效開關">🔊</button>
+          <button onclick="openRulesModal()" class="px-2.5 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-white/10 text-xs font-bold text-slate-200" title="遊戲玩法">❓</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Admin Grid -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-5 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
+      <!-- Primary Stage (Left 8 cols) -->
+      <section id="adminStage" class="lg:col-span-8 flex flex-col gap-4"></section>
+
+      <!-- Live Sidebar: Roster, Moderation & Scoreboard (Right 4 cols) -->
+      <aside class="lg:col-span-4 flex flex-col gap-4">
+        <!-- Mini Scoreboard & Player Roster -->
+        <div class="glass rounded-3xl p-4 flex flex-col gap-3">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="font-black text-base flex items-center gap-2">
+              <span>👥 玩家名單 &amp; 積分榜</span>
+              <span id="rosterCountBadge" class="text-xs px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 font-extrabold">0人</span>
+            </h2>
+            <div class="flex items-center gap-1.5">
+              <button onclick="openAddPlayerModal()" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-400/30 text-xs font-bold">+ 手動加人</button>
+              <button onclick="openClearPlayersModal()" class="px-2.5 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-400/30 text-xs font-bold">清空</button>
+            </div>
+          </div>
+
+          <!-- Approval Toggle (Online only) -->
+          <div id="approvalToggleBar" class="flex items-center justify-between bg-slate-900/70 rounded-xl px-3 py-2 border border-white/5 text-xs">
+            <div>
+              <div class="font-bold text-slate-200">🔒 新玩家需主持批核</div>
+              <div class="text-[11px] text-slate-400">防止陌生人或亂入改名搗亂</div>
+            </div>
+            <button id="btnToggleApproval" onclick="toggleRequireApproval()" class="px-3 py-1 rounded-full font-extrabold text-xs transition"></button>
+          </div>
+
+          <!-- Roster List -->
+          <div id="adminRosterList" class="flex flex-col gap-2 max-h-[420px] overflow-y-auto pr-1"></div>
+
+          <!-- Score History Log -->
+          <div id="scoreLogWrap" class="hidden-el border-t border-white/10 pt-2.5">
+            <div class="text-[11px] font-bold text-slate-400 mb-1.5">📜 最近分數紀錄</div>
+            <div id="scoreLogList" class="flex flex-col gap-1 max-h-28 overflow-y-auto text-xs text-slate-300"></div>
+          </div>
+        </div>
+
+        <!-- Team Totals Mini Card (shown only when teams assigned) -->
+        <div id="teamLeaderboardCard" class="hidden-el glass rounded-3xl p-4">
+          <h3 class="font-black text-sm text-amber-300 mb-2.5">🏆 分組總分榜</h3>
+          <div id="teamLeaderboardList" class="grid grid-cols-2 gap-2"></div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- PARTICIPANT TERMINAL (#participantShell) — Locked via #join=<PIN>-<idx>-->
+  <!-- ====================================================================== -->
+  <div id="participantShell" class="hidden-el min-h-[100dvh] flex flex-col safe-top safe-bottom">
+    <!-- Participant Top Bar -->
+    <header class="sticky top-0 z-30 glass border-b border-white/10 px-4 py-2.5">
+      <div class="max-w-lg mx-auto flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-amber-400 to-pink-600 flex items-center justify-center font-black text-slate-950 text-sm">9U</div>
+          <div>
+            <div class="font-black text-sm leading-tight text-amber-300">9 UPPER 瞎掰王</div>
+            <div class="flex items-center gap-1.5 text-[11px] text-slate-300">
+              <span id="pMqttDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+              <span id="pConnText">連線中...</span>
+            </div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <div id="pHeaderScorePill" class="hidden-el px-2.5 py-1 rounded-full bg-amber-400/20 border border-amber-400/40 text-amber-300 font-black text-xs">
+            ⭐ <span id="pHeaderScore">0</span> 分
+          </div>
+          <button id="pMuteBtn" onclick="toggleMute()" class="w-8 h-8 rounded-lg bg-slate-800 border border-white/10 flex items-center justify-center text-sm">🔊</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Auth / Join Gate (#authGate) -->
+    <main id="authGate" class="flex-1 max-w-lg w-full mx-auto px-4 py-6 flex flex-col justify-center gap-4">
+      <!-- One-tap Offline Same-Seat Reconnect Banner -->
+      <div id="rejoinBanner" class="hidden-el glass neon-gold-glow rounded-2xl p-4 border-2 border-amber-400/70">
+        <div class="text-xs font-extrabold text-amber-300 uppercase tracking-wider mb-1">⚡ 偵測到你剛才喺呢間房玩緊</div>
+        <div id="rejoinSummary" class="text-sm font-bold text-white mb-3"></div>
+        <button onclick="triggerOneTapRejoin()" class="w-full py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-base active:scale-[0.98] transition shadow-lg">
+          🔄 一鍵重連返原位（保留分數與身份）
+        </button>
+      </div>
+
+      <div class="glass rounded-3xl p-5 sm:p-6 flex flex-col gap-4 shadow-2xl">
+        <div class="text-center">
+          <div class="inline-block px-3 py-1 rounded-full bg-pink-500/20 border border-pink-400/40 text-pink-300 text-xs font-extrabold mb-2">
+            房號 <span id="authPinLabel" class="font-mono tracking-widest text-white">------</span>
+          </div>
+          <h1 class="text-2xl font-black neon-title text-amber-300">準備好 9up 未？</h1>
+          <p class="text-xs text-slate-400 mt-1">改個靚名同頭像，即刻加入戰局！</p>
+        </div>
+
+        <!-- Optional PIN input if opened with bare #join -->
+        <div id="manualPinWrap" class="hidden-el">
+          <label class="block text-xs font-bold text-slate-300 mb-1.5">輸入 6 位房間號碼</label>
+          <input id="manualPinInput" type="text" inputmode="numeric" maxlength="6" placeholder="例如：482910" class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-white/15 text-center font-mono text-xl font-black tracking-[0.3em] text-cyan-300 focus:outline-none focus:border-cyan-400" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1.5">揀個鬼馬頭像</label>
+          <div id="avatarPickerGrid" class="grid grid-cols-6 gap-2"></div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1.5">你的花名 / 稱呼</label>
+          <input id="pNameInput" type="text" maxlength="14" placeholder="例如：吹水王阿強" class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-white/15 text-white font-bold text-base focus:outline-none focus:border-amber-400" />
+        </div>
+
+        <button id="pJoinBtn" onclick="submitParticipantJoin()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 via-orange-400 to-pink-500 text-slate-950 font-black text-lg shadow-xl active:scale-[0.98] transition">
+          🚀 加入房間
+        </button>
+
+        <div id="pAuthStatusBox" class="hidden-el rounded-2xl bg-slate-900/80 border border-amber-400/30 p-4 text-center">
+          <div class="text-2xl mb-1 animate-bounce">⏳</div>
+          <div id="pAuthStatusText" class="font-extrabold text-amber-300 text-sm">正在等候主持人批核...</div>
+          <div class="text-xs text-slate-400 mt-1">請保持畫面開啟，批核後會自動進入大廳</div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Active Participant Game Terminal (#participantMain) -->
+    <main id="participantMain" class="hidden-el flex-1 max-w-lg w-full mx-auto px-4 py-4 flex flex-col gap-4"></main>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- REUSABLE IN-PAGE MODALS (Zero alert/confirm/prompt!)                    -->
+  <!-- ====================================================================== -->
+
+  <!-- Generic Confirmation Modal -->
+  <div id="confirmModal" class="hidden-el fixed inset-0 z-[95] bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass rounded-3xl max-w-md w-full p-6 border border-white/15 shadow-2xl">
+      <h3 id="confirmModalTitle" class="text-xl font-black text-white mb-2">確認操作</h3>
+      <p id="confirmModalBody" class="text-sm text-slate-300 leading-relaxed mb-5"></p>
+      <div class="flex justify-end gap-2.5">
+        <button onclick="closeConfirmModal(false)" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm">取消</button>
+        <button id="confirmModalOkBtn" onclick="closeConfirmModal(true)" class="px-5 py-2.5 rounded-xl bg-pink-600 hover:bg-pink-500 text-white font-black text-sm">確定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Clear All Players Modal (with optional preserve history checkbox) -->
+  <div id="clearPlayersModal" class="hidden-el fixed inset-0 z-[95] bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass rounded-3xl max-w-md w-full p-6 border border-rose-500/40 shadow-2xl">
+      <h3 class="text-xl font-black text-rose-400 mb-2">🧹 一鍵清空全部玩家</h3>
+      <p class="text-sm text-slate-300 leading-relaxed mb-4">會將目前所有已加入同待批核玩家移出房間，並私下通知各手機返回加入畫面。</p>
+      <label class="flex items-start gap-3 p-3 rounded-2xl bg-slate-900/80 border border-white/10 mb-5 cursor-pointer">
+        <input id="chkClearHistory" type="checkbox" class="mt-1 w-4 h-4 accent-pink-500" />
+        <span class="text-xs text-slate-200 leading-relaxed">
+          <strong class="block text-amber-300">同時清除舊玩家原位重連記錄（playerTeamHistory）</strong>
+          如取消勾選，玩家稍後重新掃碼入返嚟會自動恢復原位／分組同積分。
+        </span>
+      </label>
+      <div class="flex justify-end gap-2.5">
+        <button onclick="closeModal('clearPlayersModal')" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm">取消</button>
+        <button onclick="executeClearAllPlayers()" class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-black text-sm">確定清空</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pending Join Approval Modal -->
+  <div id="pendingModal" class="hidden-el fixed inset-0 z-[92] bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass rounded-3xl max-w-lg w-full p-5 sm:p-6 border border-amber-400/40 shadow-2xl max-h-[85dvh] flex flex-col">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-lg font-black text-amber-300">🔔 待批核入房申請</h3>
+        <button onclick="closeModal('pendingModal')" class="w-8 h-8 rounded-full bg-slate-800 text-slate-300 hover:text-white">✕</button>
+      </div>
+      <div id="pendingModalList" class="flex-1 overflow-y-auto flex flex-col gap-2.5 my-2"></div>
+      <div class="pt-3 border-t border-white/10 flex justify-between items-center gap-2">
+        <button onclick="rejectAllPending()" class="px-3.5 py-2 rounded-xl bg-rose-500/20 text-rose-300 font-bold text-xs hover:bg-rose-500/30">全部拒絕</button>
+        <button onclick="approveAllPending()" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm">✅ 一鍵批核全部</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Large QR Projection Modal -->
+  <div id="qrModal" class="hidden-el fixed inset-0 z-[92] bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass rounded-3xl max-w-md w-full p-6 border border-cyan-400/40 text-center shadow-2xl">
+      <div class="flex items-center justify-between mb-3">
+        <span class="text-xs font-extrabold text-cyan-300 uppercase tracking-widest">📱 手機掃碼即時加入</span>
+        <button onclick="closeModal('qrModal')" class="w-8 h-8 rounded-full bg-slate-800 text-slate-300 hover:text-white">✕</button>
+      </div>
+      <div class="bg-white p-4 rounded-2xl inline-block shadow-xl mb-4">
+        <div id="modalQrContainer"></div>
+      </div>
+      <div class="text-xs text-slate-400 font-bold">房間號碼 (PIN)</div>
+      <div id="modalPinValue" class="font-mono text-4xl font-black tracking-[0.25em] text-amber-300 my-1">------</div>
+      <div id="modalJoinUrlText" class="text-[11px] font-mono text-cyan-200/80 break-all bg-slate-900/80 rounded-xl p-2.5 border border-white/10 mb-3"></div>
+      <div class="flex gap-2 justify-center">
+        <button onclick="copyJoinUrl()" class="px-4 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-black text-sm">📋 複製入房連結</button>
+        <button onclick="regenerateRoomPin()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm">🔄 換新房號</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Manual Player Modal (Real humans without phones / Pass-and-Play) -->
+  <div id="addPlayerModal" class="hidden-el fixed inset-0 z-[92] bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass rounded-3xl max-w-md w-full p-6 border border-emerald-400/40 shadow-2xl">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-lg font-black text-emerald-300">➕ 手動登記現場玩家</h3>
+        <button onclick="closeModal('addPlayerModal')" class="w-8 h-8 rounded-full bg-slate-800 text-slate-300 hover:text-white">✕</button>
+      </div>
+      <p class="text-xs text-slate-400 mb-3">適合單機輪傳模式，或現場冇帶電話嘅朋友。可一次輸入多位（每行一個名或用逗號分隔）。</p>
+      <textarea id="manualPlayerInput" rows="4" placeholder="例如：&#10;阿明&#10;嘉欣&#10;陳Sir&#10;肥仔聰" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-white/15 text-white font-bold text-sm focus:outline-none focus:border-emerald-400 mb-4"></textarea>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeModal('addPlayerModal')" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 font-bold text-sm">取消</button>
+        <button onclick="submitManualPlayers()" class="px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm">加入名單</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Network / MQTT Broker Failover Modal -->
+  <div id="networkModal" class="hidden-el fixed inset-0 z-[92] bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass rounded-3xl max-w-md w-full p-6 border border-cyan-400/30 shadow-2xl">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-lg font-black text-cyan-300">🌐 MQTT 連線節點設定</h3>
+        <button onclick="closeModal('networkModal')" class="w-8 h-8 rounded-full bg-slate-800 text-slate-300 hover:text-white">✕</button>
+      </div>
+      <p class="text-xs text-slate-400 mb-3">若學校 Wi-Fi 封鎖 8084 埠，可一鍵切換至 Port-443 備用節點，QR Code 會自動帶入新節點索引。</p>
+      <div id="brokerListContainer" class="flex flex-col gap-2 mb-4"></div>
+      <button onclick="reconnectHostMqtt()" class="w-full py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-black text-sm">🔄 重新連線目前節點</button>
+    </div>
+  </div>
+
+  <!-- Custom Question Deck Manager Modal -->
+  <div id="deckModal" class="hidden-el fixed inset-0 z-[92] bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="glass rounded-3xl max-w-3xl w-full p-5 sm:p-6 border border-amber-400/35 shadow-2xl max-h-[90dvh] flex flex-col gap-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-xl font-black text-amber-300">🃏 9 UPPER 題庫管理 &amp; 自訂題目</h3>
+          <p class="text-xs text-slate-400">內置 60 條香港地道＋世界奇趣冷知識，隨時可加自訂內部笑料題！</p>
+        </div>
+        <button onclick="closeModal('deckModal')" class="w-9 h-9 rounded-full bg-slate-800 text-slate-300 hover:text-white">✕</button>
+      </div>
+
+      <!-- Add Custom Question Form -->
+      <div class="bg-slate-900/80 rounded-2xl p-4 border border-white/10 grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="sm:col-span-2 flex items-center justify-between">
+          <span class="text-xs font-black text-emerald-300">✨ 新增自訂題目（即時儲存在瀏覽器）</span>
+          <div class="flex gap-2">
+            <button onclick="exportCustomDeck()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-cyan-300">📤 匯出 JSON</button>
+            <label class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-amber-300 cursor-pointer">
+              📥 匯入 JSON
+              <input id="importDeckFile" type="file" accept="application/json,.json" class="hidden" onchange="importCustomDeck(event)" />
+            </label>
+          </div>
+        </div>
+        <input id="cqTerm" type="text" placeholder="題目名詞（例：香港「鬼門關」棚屋）" class="px-3 py-2 rounded-xl bg-slate-950 border border-white/15 text-sm font-bold text-white" />
+        <select id="cqCat" class="px-3 py-2 rounded-xl bg-slate-950 border border-white/15 text-sm font-bold text-white">
+          <option value="custom">✨ 自訂題庫</option>
+          <option value="hk">🇭🇰 香港地道冷知識</option>
+          <option value="bio">🐾 奇趣生物與自然</option>
+          <option value="history">📜 歷史奇聞與法例</option>
+          <option value="science">🧪 科學與日常怪詞</option>
+          <option value="culture">🍜 飲食與世界習俗</option>
+        </select>
+        <textarea id="cqAnswer" rows="2" placeholder="真實官方解釋（老實人睇到嘅真相，2-3句最正）" class="sm:col-span-2 px-3 py-2 rounded-xl bg-slate-950 border border-white/15 text-sm text-white"></textarea>
+        <input id="cqHints" type="text" placeholder="9秒速記重點（用逗號分隔，例：清朝起源, 漁民防盜, 用竹做）" class="sm:col-span-2 px-3 py-2 rounded-xl bg-slate-950 border border-white/15 text-xs text-slate-200" />
+        <div class="sm:col-span-2 flex justify-end">
+          <button onclick="addCustomQuestion()" class="px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm">➕ 加入題庫</button>
+        </div>
+      </div>
+
+      <!-- Filter + Question List -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div id="deckFilterTabs" class="flex flex-wrap gap-1.5"></div>
+        <span id="deckModalStats" class="text-xs font-bold text-slate-400"></span>
+      </div>
+      <div id="deckQuestionList" class="flex-1 overflow-y-auto flex flex-col gap-2 pr-1"></div>
+    </div>
+  </div>
+
+  <!-- Host Secret Peek Modal (Optional MC helper — never shown on main projector unless Host opens) -->
+  <div id="hostPeekModal" class="hidden-el fixed inset-0 z-[92] bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass rounded-3xl max-w-md w-full p-6 border border-amber-400/50 shadow-2xl">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-lg font-black text-amber-300">🔒 主持人私密備忘（小心投影！）</h3>
+        <button onclick="closeModal('hostPeekModal')" class="w-8 h-8 rounded-full bg-slate-800 text-slate-300 hover:text-white">✕</button>
+      </div>
+      <div id="hostPeekContent" class="space-y-3 text-sm"></div>
+    </div>
+  </div>
+
+  <!-- Rules Modal -->
+  <div id="rulesModal" class="hidden-el fixed inset-0 z-[92] bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass rounded-3xl max-w-xl w-full p-6 border border-pink-400/40 shadow-2xl max-h-[88dvh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-xl font-black text-amber-300">📖 《9 UPPER 瞎掰王》原味玩法</h3>
+        <button onclick="closeModal('rulesModal')" class="w-8 h-8 rounded-full bg-slate-800 text-slate-300 hover:text-white">✕</button>
+      </div>
+      <div class="space-y-3 text-sm text-slate-200 leading-relaxed">
+        <div class="p-3.5 rounded-2xl bg-slate-900/75 border border-white/10">
+          <div class="font-black text-cyan-300 mb-1">1. 三大身份（每局自動輪換）</div>
+          <ul class="list-disc pl-5 space-y-1 text-xs sm:text-sm">
+            <li><strong class="text-cyan-300">🤔 諗樣（1人）</strong>：負責聽晒所有人解釋，揪出真正講真話嘅老實人！</li>
+            <li><strong class="text-amber-300">😇 老實人（1人）</strong>：唯一喺手機睇到正確答案嘅人！要喺 9 秒內記低重點，自然咁講出真相。</li>
+            <li><strong class="text-pink-400">😈 9upper（其餘所有人）</strong>：完全冇答案！靠演技同口才一本正經地亂吹，呃到諗樣揀你你就贏大獎！</li>
+          </ul>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-slate-900/75 border border-white/10">
+          <div class="font-black text-pink-400 mb-1">2. 香港靈魂卡：「✋ 收皮啦！」</div>
+          <p class="text-xs sm:text-sm">發言期間，如果諗樣覺得當前玩家吹得太離譜，可以隨時撳爆手機／大螢幕上嘅紅色大掣 <strong>「收皮啦！」</strong>，即場打斷佢發言兼跳去下一位！（每局次數可自訂）</p>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-slate-900/75 border border-white/10">
+          <div class="font-black text-emerald-300 mb-1">3. 計分方式</div>
+          <ul class="list-disc pl-5 space-y-1 text-xs sm:text-sm">
+            <li>諗樣<strong>估中老實人</strong>：諗樣 <strong class="text-emerald-300">+200 分</strong>、老實人 <strong class="text-emerald-300">+200 分</strong>。</li>
+            <li>諗樣<strong>中伏揀錯 9upper</strong>：被揀中嘅 9upper 獨得 <strong class="text-amber-300">+300 分</strong>！</li>
+            <li><strong class="text-pink-300">彩蛋成就「收皮反殺王」</strong>：如果某個 9upper 食過「收皮啦！」最後竟然仲成功呃到諗樣，額外加 <strong class="text-amber-300">+50 分</strong>！</li>
+          </ul>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-slate-900/75 border border-white/10">
+          <div class="font-black text-amber-300 mb-1">4. 兩種遊玩模式</div>
+          <p class="text-xs sm:text-sm">支援 <strong>📡 多人手機連線</strong>（大螢幕投影＋手機掃 QR 碼私密收牌、按住防偷睇、發射彈幕起哄），亦支援 <strong>📱 單機輪傳模式</strong>（無需聯網，輪流傳一部手機長按睇牌即玩）！</p>
+        </div>
+      </div>
+      <div class="mt-5 text-right">
+        <button onclick="closeModal('rulesModal')" class="px-6 py-2.5 rounded-xl bg-amber-400 text-slate-950 font-black text-sm">明晒！開波！</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- APPLICATION SCRIPT                                                      -->
+  <!-- ====================================================================== -->
+  <script>
+  (() => {
+    'use strict';
+
+    // =========================================================================
+    // 1. CONSTANTS & MQTT BROKERS (hk-party-hub-builder compliant)
+    // =========================================================================
+    const APP_ID = '9upper';
+    const TOPIC_PREFIX = 'hkpartyhub/v3';
+    const STORAGE_CUSTOM_DECK = 'hk_9upper_custom_deck_v1';
+    const STORAGE_HOST_PIN = 'hk_9upper_host_pin_v1';
+    const SESSION_TTL_MS = 12 * 60 * 60 * 1000; // 12 hours
+
+    const MQTT_BROKERS = [
+      { idx: 0, name: 'EMQX APAC (主節點)', url: 'wss://broker.emqx.io:8084/mqtt', note: '亞太低延遲首選 (8084)' },
+      { idx: 1, name: 'Eclipse Port-443 (防封備用)', url: 'wss://mqtt.eclipseprojects.io:443/mqtt', note: '學校 Wi-Fi / 443 埠友善' },
+      { idx: 2, name: 'HiveMQ Cloud (備用節點)', url: 'wss://broker.hivemq.com:8884/mqtt', note: '國際高穩定備用 (8884)' }
+    ];
+
+    const AVATARS = ['😎','🤡','🦊','🐸','🐱','🐶','🐙','🦖','🦄','👻','🤖','🤠','🥷','🧙','🦁','🐼','🐵','🐧'];
+
+    const TEAMS_META = [
+      { id: '', name: '無分組', color: '#94a3b8', bg: 'rgba(148,163,184,0.16)' },
+      { id: 'red', name: '🔥 紅隊', color: '#fb7185', bg: 'rgba(244,63,94,0.2)' },
+      { id: 'blue', name: '⚡ 藍隊', color: '#38bdf8', bg: 'rgba(56,189,248,0.2)' },
+      { id: 'gold', name: '👑 黃隊', color: '#facc15', bg: 'rgba(250,204,21,0.2)' },
+      { id: 'green', name: '🍀 綠隊', color: '#34d399', bg: 'rgba(52,211,153,0.2)' }
+    ];
+
+    const CATEGORIES = {
+      hk: { label: '🇭🇰 香港地道冷知識', short: '香港地道' },
+      bio: { label: '🐾 奇趣生物與自然', short: '奇趣生物' },
+      history: { label: '📜 歷史奇聞與法例', short: '歷史怪聞' },
+      science: { label: '🧪 科學與日常怪詞', short: '科學怪詞' },
+      culture: { label: '🍜 飲食與世界習俗', short: '飲食習俗' },
+      custom: { label: '✨ 自訂題庫', short: '自訂題目' }
+    };
+
+    const BLUFF_TIPS = [
+      '扮專家口吻：「其實英國牛津大學 1987 年已經出過論文講呢樣嘢…」',
+      '從清朝／港英年代吹起：「話說當年開埠初期，啲洋人唔識廣東話…」',
+      '講個超具體數字：「根據統計，每 100 個香港人入面就有 73 個試過…」',
+      '先否定個名：「千祈唔好俾佢個名呃到！佢其實同個字面完全無關…」',
+      '加插童年回憶：「我細個去阿公屋企見過！嗰陣佢仲教我點用…」',
+      '用科學包裝：「簡單講就係熱脹冷縮加埋人體分泌嘅多巴胺反應…」',
+      '反客為主：「呢條我啱啱上個禮拜先喺紀錄片睇完，重點係佢後面嗰個功能…」',
+      '講一半扮突然記起：「仲有一個好得意嘅冷知識，就係佢夜晚會變色！」',
+      '引述虛構法例：「喺 1954 年香港仲立過一條例專門管佢，唔遵守會罰廿蚊！」',
+      '一本正經拆字：「喺舊式廣東話入面，呢個詞其實係英文音譯過嚟嘅…」'
+    ];
+
+    const REACTION_PACK = [
+      { id: 'lol', text: '😂 笑到肚痛' },
+      { id: 'fake', text: '🧢 9up 味濃' },
+      { id: 'real', text: '👏 似層層喎' },
+      { id: 'sus', text: '🤨 吹得太假' },
+      { id: 'fire', text: '🔥 繼續吹唔好停' }
+    ];
+
+    // =========================================================================
+    // 2. 60 AUTHENTIC HK CANTONESE & WORLD WEIRD-FACT QUESTIONS
+    // =========================================================================
+    const DEFAULT_QUESTIONS = [
+      // --- 🇭🇰 香港地道冷知識 (14) ---
+      { id: 'hk01', cat: 'hk', term: '「鬼佬涼茶」係咩嚟？', answer: '指嘅係以前香港人對「啤酒」嘅俗稱！因為舊時華人覺得啤酒苦苦哋、飲完又消暑解熱，就好似鬼佬飲嘅涼茶一樣。', hints: ['其實係啤酒', '苦苦哋又消暑', '舊時香港俗稱'] },
+      { id: 'hk02', cat: 'hk', term: '香港「荷蘭銀行」點解係鬧人？', answer: '並唔係真正講荷蘭間銀行，而係以前香港人用嚟諷刺人哋「好孤寒、出手低」嘅隱喻，或者帶少少粗口諧音「好X銀」去串人。', hints: ['唔係講真正銀行', '廣東話諧音隱喻', '串人孤寒／好X銀'] },
+      { id: 'hk03', cat: 'hk', term: '香港「十二點鐘」點解又叫「午炮」？', answer: '銅鑼灣怡和午炮每日中午十二點會鳴放一次。相傳當年怡和洋行大班搭船抵港，員工私自放炮歡迎激嬲咗英國海軍總司令，結果被罰從此每日正午都要鳴炮報時。', hints: ['銅鑼灣怡和午炮', '員工私自放禮炮激嬲海軍', '被罰每日正午放炮報時'] },
+      { id: 'hk04', cat: 'hk', term: '「大押」門口塊「蝙蝠吊金錢」招牌', answer: '傳統香港當舖招牌一定係一隻倒吊嘅蝙蝠咬住一個銅錢。「蝠」諧音「福」，「錢」代表「眼前」，合埋就係「福在眼前」，係好意頭象徵。', hints: ['當舖傳統招牌', '蝠＝福、錢＝眼前', '寓意「福在眼前」'] },
+      { id: 'hk05', cat: 'hk', term: '茶餐廳暗語「爆石」同「和尚跳海」', answer: '「和尚跳海」指嘅係滾水蛋（一隻光頭雞蛋跌落滾水度），而「爆石」並非茶記嘢食，係香港俚語指「急屎去廁所大解放」。', hints: ['和尚跳海＝滾水蛋', '光頭蛋跌落滾水', '爆石＝去廁所大解'] },
+      { id: 'hk06', cat: 'hk', term: '「油麻地」個名原本關咩事？', answer: '以前漁民喺呢度嘅海灘曬網、修補漁船，會大量用到「桐油」同「麻纜」嚟幫木船防水，岸邊開滿賣桐油同麻繩嘅鋪頭，因而叫「油麻地」。', hints: ['以前係海灘補船', '賣桐油＋麻纜防水', '漁民聚集地'] },
+      { id: 'hk07', cat: 'hk', term: '香港地鐵點解冇「14號」出口咁多，但彩虹站有條神秘路軌？', answer: '彩虹站中間條路軌其實係通往九龍灣車廠嘅專用軌道，當列車要返廠維修或者由車廠開出載客時就會用到，並唔係咩鬧鬼鬼車路軌！', hints: ['通去九龍灣車廠', '列車返廠維修用', '唔係都市傳說鬼軌'] },
+      { id: 'hk08', cat: 'hk', term: '「盲公餅」點解叫盲公餅？', answer: '源自清朝佛山一位失明嘅占卜師「何聲朝」，佢靠賣自己整嘅米餅幫補生計，因為餅又香又脆大受歡迎，街坊就叫佢做「盲公餅」。', hints: ['清朝佛山失明占卜師發明', '原本係自製米餅幫補生計', '大受歡迎街坊改名'] },
+      { id: 'hk09', cat: 'hk', term: '「飛機欖」點解要有「飛機」兩個字？', answer: '舊時香港未有冷氣，街坊住唐樓三四樓，小販喺街邊叫賣甘草欖時會叫客人掟錢落嚟，再精準咁將包好嘅欖好似飛機一樣掟上露台接住！', hints: ['舊時唐樓小販叫賣', '客人樓上掟錢落街', '小販將甘草欖拋上露台'] },
+      { id: 'hk10', cat: 'hk', term: '「香港腳」點解關香港事？', answer: '鴉片戰爭後英國士兵派駐香港，由於天氣又熱又濕但佢哋仲要日日著厚皮靴行軍，好多人隻腳生滿真菌痕到爆，英軍醫生返去報告時就稱之為「Hong Kong Foot」。', hints: ['駐港英軍著厚皮靴', '香港潮濕悶熱生真菌', '英軍醫生命名 Hong Kong Foot'] },
+      { id: 'hk11', cat: 'hk', term: '「打小人」點解一定要去鵝頸橋底？', answer: '鵝頸橋底位於三叉路口，傳統風水認為橋底三叉路煞氣較重、陰氣聚積，加上有高架橋遮擋烈日，方便婆婆開檔「以煞制煞」幫人驅趕小人。', hints: ['位於三叉路口煞氣重', '傳統相信以煞制煞', '橋底遮蔭方便開檔'] },
+      { id: 'hk12', cat: 'hk', term: '「雞尾包」個名點嚟？', answer: '50年代香港麵包舖唔想浪費賣剩嘅舊麵包，於是將隔夜包搓碎加椰絲同糖做餡，再包入新麵團焗。因為乜麵包都溝埋一齊，好似外國雞尾酒（Cocktail）咁，所以叫雞尾包！', hints: ['50年代免浪費賣剩麵包', '搓碎加椰絲砂糖做餡', '似雞尾酒溝埋一齊'] },
+      { id: 'hk13', cat: 'hk', term: '香港郵筒以前點解係紅色，而家係綠色？', answer: '回歸前香港郵筒跟英國皇家郵政用「郵政紅」並印有英皇皇冠徽號；1997年回歸後為咗「去殖民化」，香港郵政統一改髹咗象徵郵政活力嘅深綠色同換上蜂鳥標誌。', hints: ['回歸前跟英國用紅色', '97後去殖民化改深綠色', '換上香港郵政蜂鳥標誌'] },
+      { id: 'hk14', cat: 'hk', term: '「走青」同「走色」喺茶記點解？', answer: '「走青」大家都知係唔要蔥花芫茜；而「走色」係指食燒味飯或者碟頭飯時「唔要豉油／唔要老抽汁」，保留白飯清淡原味。', hints: ['走青＝唔要蔥花芫茜', '走色＝唔要豉油老抽', '燒味飯常用暗語'] },
+
+      // --- 🐾 奇趣生物與自然 (12) ---
+      { id: 'bio01', cat: 'bio', term: '袋熊嘅「正方形大便」', answer: '澳洲袋熊係世界上唯一會屙出「立體正方體」大便嘅動物！因為佢哋條腸末端彈性唔均勻，將糞便壓成方塊，而且方形便便唔會碌走，方便擺喺石頭上標記地盤。', hints: ['澳洲袋熊獨有', '腸道彈性不均壓成正方體', '唔會碌走用嚟標記地盤'] },
+      { id: 'bio02', cat: 'bio', term: '「鴨嘴獸」喺紫外光下會點？', answer: '科學家發現澳洲鴨嘴獸喺紫外光（UV）照射下，全身啡色毛皮會發出詭異嘅「藍綠色螢光」！可能係為咗喺夜行時減少被捕食者發現嘅偽裝能力。', hints: ['紫外光下會發藍綠螢光', '本來係啡色毛皮', '推測作夜行偽裝'] },
+      { id: 'bio03', cat: 'bio', term: '「燈塔水母」嘅返老還童術', answer: '燈塔水母受到壓力、受傷或者老化時，細胞可以逆轉分化，成隻變返做最原始嘅水螅幼體再重新長大，理論上可以無限循環「長生不老」（除非被魚食咗）。', hints: ['受傷老化可逆轉變回幼體', '理論上無限循環不老', '唯獨被捕食先會死'] },
+      { id: 'bio04', cat: 'bio', term: '「槍蝦」點樣打暈獵物？', answer: '槍蝦隻大螯合埋嗰一瞬間速度極快，會喺水中射出一個高壓「空化氣泡」，氣泡爆裂時溫度短暫高達近攝氏 4,700 度，巨響超過 200 分貝，直接震暈附近嘅小魚！', hints: ['大螯射出高壓氣泡', '爆裂瞬間近4700度高溫', '200分貝巨響震暈獵物'] },
+      { id: 'bio05', cat: 'bio', term: '「八爪魚」有幾多個心臟同大腦？', answer: '一隻八爪魚竟然有「3 個心臟」同「9 個腦」！兩個心臟專門泵血去鰓，一個泵去全身；除咗中央主腦，佢每條觸手仲各自有一個獨立神經節「迷你腦」可以自己思考！', hints: ['3個心臟＋9個腦', '2心泵去鰓、1心泵全身', '8條觸手各有獨立小腦'] },
+      { id: 'bio06', cat: 'bio', term: '「海獺」瞓覺點解要拖住手？', answer: '海獺習慣仰浮喺海面上瞓覺，為咗防止瞓著咗俾海浪沖散，佢哋會彼此拖實雙手，或者用海帶將自己包實固定喺原地，畫面超級溫馨。', hints: ['仰浮海面瞓覺', '拖手防俾海浪沖散', '有時會用海帶綁住自己'] },
+      { id: 'bio07', cat: 'bio', term: '「水熊蟲」可以喺邊度生存？', answer: '水熊蟲係地球生命力最強嘅微型動物，佢可以進入「隱生休眠」狀態，抵受攝氏零下 272 度、高溫 150 度、深海高壓、強輻射，甚至裸露喺外太空真空都死唔去！', hints: ['微型生物可進入休眠狀態', '耐極寒(-272°C)及高溫(150°C)', '連外太空真空都生存到'] },
+      { id: 'bio08', cat: 'bio', term: '「企鵝求婚」要送咩禮物？', answer: '阿德利企鵝雄性求愛時，會四圍去搵全場「最圓滑、最靚仔」嘅一粒小石春送俾心儀對象。如果雌性收下放喺巢邊就代表答應求婚，有時仲會引發企鵝偷石仔大戰！', hints: ['送最圓滑嘅小石春求婚', '雌性放入巢代表答應', '企鵝之間經常偷人石仔'] },
+      { id: 'bio09', cat: 'bio', term: '「樹懶」一個禮拜先做一次嘅危險事', answer: '樹懶新陳代謝極慢，一個禮拜先會由樹頂慢慢爬落地面「屙一次屎」！佢喺地下毫無防禦力，超過一半野生樹懶嘅死亡原因竟然係落樹去廁所嗰陣俾天敵捉走。', hints: ['每星期先落樹大便一次', '新陳代謝極慢', '過半死亡都係因為落樹屙屎'] },
+      { id: 'bio10', cat: 'bio', term: '「牛隻」其實睇唔睇到紅色鬥牛布？', answer: '牛其實係「紅綠色盲」，完全分唔出紅色！鬥牛時令公牛發狂衝過去嘅並唔係塊布嘅顏色，而係鬥牛士不停揮動塊布嘅動作刺激到佢嘅防禦本能。', hints: ['牛係紅綠色盲睇唔到紅', '令佢發狂係塊布揮動動作', '純粹防禦本能反應'] },
+      { id: 'bio11', cat: 'bio', term: '「火烈鳥」原本係咩顏色？', answer: '火烈鳥（紅鶴）出世嗰陣羽毛其實係「灰白色」嘅！佢哋之所以變成鮮豔粉紅色，完全係因為日日食含有大量類胡蘿蔔素嘅藻類同小蝦，食到成身染咗色。', hints: ['出世時其實係灰白色', '食太多含胡蘿蔔素蝦藻', '由內到外染成粉紅色'] },
+      { id: 'bio12', cat: 'bio', term: '「蜜蜂」嘅「8字舞」講咩？', answer: '工蜂搵到靚花蜜返到蜂巢後，會跳一隻「8字擺尾舞」，透過擺動角度同時間長短，準確將花田相對於太陽嘅方向同距離「導航座標」通知晒所有同伴！', hints: ['搵到花蜜返巢跳8字舞', '用角度同時間報方向距離', '以太陽作定位導航同伴'] },
+
+      // --- 📜 歷史奇聞與古怪法例 (12) ---
+      { id: 'hi01', cat: 'history', term: '澳洲「鴯鶓戰爭」（Emu War）', answer: '1932年澳洲派咗配備機關槍嘅正規軍隊去消滅破壞農作物嘅兩萬隻大鳥鴯鶓。點知鴯鶓跑得太快兼識分頭走位，軍隊掃射幾千發子彈最後竟然慘敗撤軍，成為史上唯一輸俾雀仔嘅戰爭！', hints: ['1932年澳洲出動機關槍軍隊', '目標消滅兩萬隻大鳥鴯鶓', '大鳥太快識閃避，軍隊慘敗撤退'] },
+      { id: 'hi02', cat: 'history', term: '瑞士「只養一隻天竺鼠」係犯法？', answer: '真係犯法！瑞士動物保護法規定天竺鼠（葵鼠）屬於高度群居動物，如果主人只養一隻會令佢孤獨抑鬱，屬於虐待動物。當地甚至有「出租天竺鼠伴侶」服務！', hints: ['瑞士真係立法禁止只養一隻', '群居動物獨處會抑鬱屬虐待', '當地有出租天竺鼠伴侶服務'] },
+      { id: 'hi03', cat: 'history', term: '「拿破崙」究竟係咪真係好矮？', answer: '其實係歷史大誤會！拿破崙身高約 169 厘米，喺 19 世紀法國男性入面屬於中上標準身高。會被笑矮係因為「法吋」比「英吋」長，加上英國漫畫家刻意畫細佢做政治宣傳。', hints: ['身高約169cm當時算高', '法吋英吋換算誤差', '英國漫畫宣傳刻意畫矮佢'] },
+      { id: 'hi04', cat: 'history', term: '「牛頓」同「屋企道貓門」', answer: '相傳大科學家牛頓做光學實驗要關實房門保持全黑，但佢隻愛貓成日刮門入嚟打斷實驗，於是佢就喺大門開咗個細窿做貓門——雖然歷史學家懷疑只係後人趣聞，但流傳咗幾百年。', hints: ['牛頓做黑暗光學實驗', '愛貓成日刮門打斷佢', '相傳佢喺房門鋸出第一道貓門'] },
+      { id: 'hi05', cat: 'history', term: '「古羅馬人」用咩嚟漱口漂白牙齒？', answer: '古羅馬有錢人竟然係用「人類小便」（特別係進口嘅葡萄牙尿液）嚟漱口刷牙！因為尿液分解後會產生阿摩尼亞（氨），真係有去漬漂白功效，當時仲要徵收「尿稅」！', hints: ['用人類尿液漱口漂白牙齒', '因含阿摩尼亞有去漬功效', '羅馬皇帝仲曾徵收「尿稅」'] },
+      { id: 'hi06', cat: 'history', term: '英國「國會大廈內唔准死」傳聞', answer: '雖然英國常被列作奇葩法例話「喺國會大廈入面過身係犯法」，其實並無明文法例，但因為西敏宮屬皇家宮殿，任何喺入面死去嘅人理論上有權獲皇室國葬，所以保安見人暈低會即刻搬出門口！', hints: ['西敏宮屬皇家宮殿', '入面身故理論上享皇室國葬', '流傳見人病危要急搬出門口'] },
+      { id: 'hi07', cat: 'history', term: '「胡蘿蔔」原本其實係咩色？', answer: '17世紀之前，世界各地嘅甘筍主要係「紫色、黃色同白色」！後來荷蘭農夫為咗向王室奧蘭治（Orange）親王致敬，刻意培植出甜度高又鮮豔嘅橙色甘筍，從此稱霸全球。', hints: ['17世紀前係紫色、黃色、白色', '荷蘭農夫為向橙色王室致敬', '刻意培植出橙色甘筍並流行'] },
+      { id: 'hi08', cat: 'history', term: '「高跟鞋」最初係設計俾邊個著？', answer: '高跟鞋最初根本唔係女人專享！10世紀波斯騎兵先係始祖，著高跟鞋係為咗騎馬時隻腳可以穩穩卡住馬鐙方便企起身射箭，後來傳去歐洲先成為貴族男男女女嘅潮流。', hints: ['最初係10世紀波斯男騎兵著', '方便卡實馬鐙企起身射箭', '後來先傳去歐洲成時尚'] },
+      { id: 'hi09', cat: 'history', term: '「1904年聖路易斯奧運馬拉松」點解係史上最荒謬？', answer: '嗰屆馬拉松天氣極熱兼全場只有一個水站！最先衝線嘅人被發現中途搭順風車被取消資格；真冠軍靠助手餵佢食「老鼠藥加白蘭地」頂住衝線；仲有選手中途俾野狗追足一英里！', hints: ['先衝線者中途搭順風車DQ', '真冠軍食老鼠藥＋白蘭地頂住', '有選手中途俾野狗狂追'] },
+      { id: 'hi10', cat: 'history', term: '「鐵達尼號」其實原本有幾多條煙囪？', answer: '鐵達尼號標誌性嘅 4 條巨型煙囪，其實只有頭 3 條真正連接鍋爐排煙！第 4 條純粹係設計師為咗架船睇落更對稱霸氣而加上去嘅裝飾品（順便當廚房通風口）。', hints: ['只有頭3條真正排煙', '第4條係裝飾兼通風口', '為咗架船睇落更對稱威風'] },
+      { id: 'hi11', cat: 'history', term: '古埃及人「枕頭」係用咩做？', answer: '古埃及人瞓覺唔用軟綿綿羽絨枕，反而係用「石頭、木頭或象牙」雕成嘅凹形硬頭枕！佢哋認為墊高個頭可以透氣涼快、保住髮型，仲可以防止蛇蟲鼠蟻爬入耳仔。', hints: ['用石頭／木頭做硬頭枕', '透氣涼快又唔會壓扁髮型', '防止昆蟲爬入耳仔'] },
+      { id: 'hi12', cat: 'history', term: '新加坡「香口膠禁令」係咪一粒都唔准食？', answer: '1992年新加坡因為太多人將香口膠黐喺地鐵門感應器搞到列車停駛，立法禁止進口同售賣香口膠。不過純粹個人帶少量自用（非賣買）或醫生處方戒煙香口膠其實唔算犯法。', hints: ['92年因有人黐停地鐵門而立法', '禁止進口及售賣香口膠', '醫療戒煙用或少量自用例外'] },
+
+      // --- 🧪 科學與日常怪詞 (12) ---
+      { id: 'sc01', cat: 'science', term: '「香蕉等效劑量」（BED）係咩單位？', answer: '係核能安全科普界常用嘅非正式輻射單位！因為香蕉含有天然放射性「鉀-40」，食一隻香蕉約吸收 0.1 微希沃特輻射，科學家用「幾多隻香蕉」去幫市民輕鬆理解日常輻射量。', hints: ['搞笑嘅非正式輻射量單位', '香蕉含天然放射性鉀-40', '用食幾多隻蕉嚟比喻輻射'] },
+      { id: 'sc02', cat: 'science', term: '「鞋帶膠頭」嘅正式學名', answer: '你每日綁鞋帶都摸到，鞋帶兩端嗰兩粒防止散開嘅塑膠／金屬套，英文正式名稱叫「Aglet」（中文譯作「繩箍」或「鞋帶頭」），連卡通《飛哥與發仔》都專門寫過一首歌唱佢！', hints: ['鞋帶末端嗰粒硬膠套', '英文正式學名叫 Aglet', '作用係防止鞋帶散開方便穿窿'] },
+      { id: 'sc03', cat: 'science', term: '「腦凍結」（Brain Freeze）點解會頭痛？', answer: '大啖食雪糕或飲沙冰時，口腔上顎神經突然極速冷凍，大腦誤以為身體失溫，即刻下令腦部血管極速擴張送暖血過去，血管突然膨脹扯動痛覺神經就會令你額頭劇痛幾秒！', hints: ['上顎神經被冰凍誤判失溫', '大腦令血管極速擴張送暖血', '血管膨脹拉扯痛覺神經'] },
+      { id: 'sc04', cat: 'science', term: '「太空人」喺太空返地球後點解高咗？', answer: '喺微重力太空入面，太空人嘅脊椎唔再受地球引力壓迫，椎間盤之間會自然拉開膨脹，所以太空人身高會暫時「生高 3 至 5 厘米」，返到地球幾個禮拜先縮返原狀。', hints: ['微重力下脊椎唔受地心吸力壓', '椎間盤拉開膨脹高3-5cm', '返地球後會慢慢縮返原狀'] },
+      { id: 'sc05', cat: 'science', term: '「巴德爾-邁因霍夫現象」係咩心態？', answer: '又叫「頻率錯覺」！即係當你啱啱學咗一個新名詞、或者買咗架某款車之後，突然覺得全世界周圍都係嗰樣嘢。其實數量冇變，只係你個腦開始自動留意同放大佢。', hints: ['又叫「頻率錯覺」', '啱啱認識一樣嘢就覺得周街都係', '其實只係大腦自動留意放大'] },
+      { id: 'sc06', cat: 'science', term: '「打喊露」點解會傳染，連對住隻狗都會？', answer: '心理學稱為「同理心打喊露」，同大腦嘅鏡像神經元有關。當你見到親近嘅人甚至自己隻狗打喊露，大腦會不自覺模仿以建立群體同步感，但細過 4 歲嘅 BB 通常唔會被傳染。', hints: ['同理心與鏡像神經元作用', '對親近人甚至愛犬都會傳染', '4歲以下幼童多數唔受影響'] },
+      { id: 'sc07', cat: 'science', term: '「雨後泥土味」（Petrichor）從何而來？', answer: '落雨嗰陣空氣傳出陣清新草泥味，其實係乾旱時植物分泌嘅油脂、加埋泥土入面「放線菌」產生嘅土臭素（Geosmin），俾雨點打落地下濺起微小氣溶膠飄入你個鼻！', hints: ['植物油脂＋泥土放線菌土臭素', '雨點拍打濺起微小氣霧', '英文專有名詞叫 Petrichor'] },
+      { id: 'sc08', cat: 'science', term: '點解你「聽自己錄音把聲」覺得特別難聽？', answer: '平時講嘢，你聽到嘅聲音係經空氣傳入耳膜，再加埋「頭骨震動（骨傳導）」令聲音聽落更低沉雄厚；但聽錄音只得純空氣傳導，冇咗頭骨低音加成，所以覺得把聲又尖又奇怪！', hints: ['平時有頭骨震動「骨傳導」', '頭骨加成令自覺把聲較低沉', '錄音只有空氣傳導所以覺得尖'] },
+      { id: 'sc09', cat: 'science', term: '「金星」上面嘅一日定一年長啲？', answer: '金星自轉超級慢！佢自己轉一個圈（一日）要 243 個地球日，但圍住太陽公轉一圈（一年）只需 225 個地球日。換句話講，喺金星過「一日」竟然比過「一年」仲長！', hints: ['金星自轉極慢要243日', '公轉太陽一圈只需225日', '喺金星「一日」長過「一年」'] },
+      { id: 'sc10', cat: 'science', term: '「指關節啪啪聲」係咪骨頭摩擦？', answer: '唔係骨磨骨！手指關節液入面溶咗氣體，當你拗手指拉開關節空間時，壓力驟降會喺關節液入面極速形成一個微細氣泡（空化現象）發出「啪」一聲，並唔會直接引致關節炎。', hints: ['唔係骨頭直接摩擦', '關節液壓力驟降形成氣泡聲', '唔會直接導致關節炎'] },
+      { id: 'sc11', cat: 'science', term: '「橡膠鴨偵錯法」（Rubber Duck Debugging）', answer: '係程式員界超真實嘅除錯技巧！當寫 Code 卡關搵唔到 Bug 時，喺張枱擺一隻黃色塑膠鴨仔，由頭到尾逐行用口講解段程式俾隻鴨聽，通常講到一半自己就會突然發現錯喺邊！', hints: ['程式員專用搵 Bug 技巧', '對住隻塑膠鴨逐行講解程式碼', '講解過程令自己頓悟錯處'] },
+      { id: 'sc12', cat: 'science', term: '「飛機餐」點解喺高空食特別冇味？', answer: '機艙內氣壓低又極乾燥（濕度低過沙漠），加上引擎持續低頻噪音，會令人類對「甜味同鹹味」嘅味覺靈敏度暴跌約 30%！唯獨鮮味（如蕃茄汁）影響較細，所以好多人上機特別想飲蕃茄汁。', hints: ['機艙低壓乾燥＋引擎噪音', '對甜味鹹味靈敏度大跌30%', '鮮味影響細所以蕃茄汁特別受歡迎'] },
+
+      // --- 🍜 飲食與世界習俗 (10) ---
+      { id: 'cu01', cat: 'culture', term: '「茄汁（Ketchup）」19世紀原來係當咩賣？', answer: '1830年代美國有醫生竟然將茄汁包裝成「神奇腸胃藥丸」嚟賣！佢聲稱蕃茄精華可以醫肚瀉、消化不良同風濕，後來先慢慢演變成而家食薯條必點嘅調味醬。', hints: ['1830年代曾包裝成藥丸賣', '聲稱可醫肚瀉同消化不良', '後來先變番日常調味醬'] },
+      { id: 'cu02', cat: 'culture', term: '「蜜糖」係咪真係永遠唔會過期？', answer: '純天然密封蜂蜜幾乎真係「永不過期」！考古學家喺 3,000 年前古埃及法老墓穴掘出嚟嘅蜂蜜，因為含水量極低、糖分高又帶弱酸性，細菌完全生唔到，竟然依然食得！', hints: ['3000年前古埃及墓蜂蜜仍食得', '低水分高糖分弱酸性', '細菌無法繁殖所以唔會壞'] },
+      { id: 'cu03', cat: 'culture', term: '「日本聖誕節」點解要食 KFC 炸雞？', answer: '70年代日本肯德基推出「Kentucky for Christmas」廣告大成功，將美式炸雞桶包裝成外國聖誕大餐傳統，結果演變成全日本習俗，而家每年聖誕要提前兩個月訂炸雞！', hints: ['70年代KFC廣告洗腦大成功', '將炸雞桶包裝成外國聖誕傳統', '至今每年聖誕都要提前預訂'] },
+      { id: 'cu04', cat: 'culture', term: '「瑞士軍刀」個開瓶鑽除咗開紅酒仲有咩用途？', answer: '雖然大家叫佢紅酒開瓶器，但瑞士軍刀廠商官方其實寫明佢仲可以用嚟「解開索得好實嘅鞋帶死結」、同埋喺入面擰入一支超迷你眼鏡螺絲批！', hints: ['官方設計可解開超緊死結', '螺旋入面可收藏迷你眼鏡螺絲批', '唔只用嚟開紅酒'] },
+      { id: 'cu05', cat: 'culture', term: '「西班牙番茄節」唔准做咩？', answer: '每年喺布尼奧爾舉行嘅瘋狂掟番茄大戰，為咗安全有一條死規矩：「掟出去之前必須用手捏爛個番茄」！因為硬掘掘成個新鮮番茄掟中人係會爆缸受傷㗎！', hints: ['西班牙布尼奧爾掟番茄大戰', '規定掟前必須先用手捏爛', '防硬番茄直接掟傷人'] },
+      { id: 'cu06', cat: 'culture', term: '「英國茶包」原本係點樣發明出嚟？', answer: '1908年美國茶商湯瑪士沙利文只係為咗慳錢，將茶葉樣本裝入細個絲綢袋寄俾客人試飲。點知客人誤會要成個袋直接掟落熱水沖，覺得超方便反而要求大量訂貨，誤打誤撞發明咗茶包！', hints: ['原本係茶商用絲袋裝樣本寄客', '客人誤會成袋直接掟落熱水沖', '覺得太方便誤打誤撞爆紅'] },
+      { id: 'cu07', cat: 'culture', term: '「意大利人」點解朝早 11 點後唔飲 Cappuccino？', answer: '意大利傳統飲食觀念認為大量熱牛奶會阻礙正餐消化，所以加咗厚厚奶泡嘅 Cappuccino 或 Latte 只會喺早餐飲；過咗朝早 11 點（尤其飯後）只會飲齋啡 Espresso！', hints: ['認為大量牛奶阻礙正餐消化', '奶啡只適合早餐時段飲', '11點後與飯後只飲 Espresso'] },
+      { id: 'cu08', cat: 'culture', term: '「白朱古力」嚴格嚟講算唔算朱古力？', answer: '其實白朱古力完全唔含「可可固形物（可可粉）」，佢只係用榨出嚟嘅可可脂（Cocoa Butter）加糖同奶粉製成，所以好多朱古力控同歐美法規嚴格嚟講都唔承認佢係真正朱古力。', hints: ['完全唔含可可粉（可可固形物）', '只係可可脂＋糖＋奶粉', '嚴格嚟講唔算傳統朱古力'] },
+      { id: 'cu09', cat: 'culture', term: '「韓國人」生日點解唔食長壽麵要飲海帶湯？', answer: '韓國產婦生完 BB 後傳統要飲海帶湯補血去瘀，所以韓國人每年自己生日都要飲一碗海帶湯，用嚟紀念媽媽當年十月懷胎同生自己嗰陣嘅辛苦！', hints: ['韓國產婦坐月必飲海帶湯補身', '生日飲係為咗感恩媽媽生育辛苦', '反而考試前唔飲怕「滑手肥佬」'] },
+      { id: 'cu10', cat: 'culture', term: '「花生」其實係咪堅果（Nut）？', answer: '唔係！花生喺植物學上根本唔係堅果，而係同青豆、黃豆一樣嘅「豆科植物」，而且佢開花授粉後花柄會向下彎鑽入泥土入面結果，所以叫「落花生」！', hints: ['植物學上係豆科唔係堅果', '同黃豆青豆係親戚', '授粉後鑽入泥土入面結果'] }
+    ];
+
+    // =========================================================================
+    // 3. WEB AUDIO SYNTHESIZER (iOS Safari First-Gesture Unlock)
+    // =========================================================================
+    const SFX = {
+      ctx: null,
+      muted: false,
+      unlocked: false,
+
+      unlock() {
+        try {
+          if (!this.ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return;
+            this.ctx = new AC();
+          }
+          if (this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+          if (!this.unlocked && this.ctx) {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            gain.gain.value = 0.0001;
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start();
+            osc.stop(this.ctx.currentTime + 0.01);
+            this.unlocked = true;
+          }
+        } catch (_) {}
+      },
+
+      tone(freq, dur, type = 'sine', vol = 0.14, delay = 0) {
+        if (this.muted) return;
+        this.unlock();
+        if (!this.ctx) return;
+        try {
+          const now = this.ctx.currentTime + delay;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(vol, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + dur + 0.02);
+        } catch (_) {}
+      },
+
+      click() { this.tone(620, 0.06, 'triangle', 0.1); },
+      join() { this.tone(523, 0.09, 'sine', 0.12, 0); this.tone(784, 0.14, 'sine', 0.14, 0.08); },
+      tick(urgent = false) {
+        // Table-tap / heartbeat tick for 9-second peek!
+        this.tone(urgent ? 920 : 180, urgent ? 0.08 : 0.06, urgent ? 'square' : 'triangle', urgent ? 0.12 : 0.18);
+      },
+      timeUp() {
+        this.tone(440, 0.15, 'sawtooth', 0.16, 0);
+        this.tone(330, 0.35, 'sawtooth', 0.18, 0.16);
+      },
+      shutUp() {
+        // Dramatic HK game-show slap + buzzer + gong!
+        this.tone(150, 0.12, 'sawtooth', 0.28, 0);
+        this.tone(95, 0.35, 'square', 0.25, 0.05);
+        this.tone(580, 0.08, 'sawtooth', 0.22, 0.02);
+        this.tone(220, 0.45, 'triangle', 0.22, 0.12);
+      },
+      win() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+          this.tone(f, 0.22, 'triangle', 0.16, i * 0.09);
+        });
+      },
+      bluffSuccess() {
+        // Cheeky descending-then-cheeky-up brassy sting
+        this.tone(392, 0.14, 'sawtooth', 0.14, 0);
+        this.tone(370, 0.14, 'sawtooth', 0.14, 0.14);
+        this.tone(349, 0.14, 'sawtooth', 0.14, 0.28);
+        this.tone(523, 0.32, 'square', 0.15, 0.44);
+      },
+      penalty() {
+        this.tone(240, 0.18, 'sawtooth', 0.18, 0);
+        this.tone(175, 0.28, 'sawtooth', 0.18, 0.16);
+      }
+    };
+
+    // First-gesture global audio unlock for mobile Safari
+    ['pointerdown', 'touchstart', 'keydown'].forEach(evt => {
+      window.addEventListener(evt, () => SFX.unlock(), { once: true, passive: true });
+    });
+
+    // =========================================================================
+    // 4. APPLICATION STATE (Host + Participant strictly separated)
+    // =========================================================================
+    const state = {
+      isParticipant: false,
+      playMode: 'online', // 'online' | 'local'
+      pin: '',
+      brokerIdx: 0,
+      mqttConnected: false,
+      requireApproval: true,
+      phase: 'lobby', // lobby | role_assign | speaking | judging | reveal | podium
+
+      // Game Settings
+      settings: {
+        totalRounds: 5, // 0 = unlimited
+        peekSeconds: 9,
+        speakSeconds: 45, // 0 = no limit
+        shutUpPerRound: 1, // 1, 2, 99
+        enabledCats: ['hk', 'bio', 'history', 'science', 'culture', 'custom']
+      },
+
+      // Players & Moderation
+      players: [], // { id, name, avatar, score, teamId, online, stats: { judgeWins, bluffWins, realWins, shutUpsTaken, comebackWins } }
+      pendingPlayers: [], // { id, name, avatar, requestedAt, teamId }
+      playerTeamHistory: {
+        byId: {},   // id -> { name, avatar, teamId, score, stats }
+        byName: {}  // normalizedName -> { lastId, name, avatar, teamId, score, stats }
+      },
+      scoreLogs: [],
+
+      // Custom questions loaded from localStorage
+      customQuestions: [],
+      deckFilter: 'all',
+
+      // Active Match Session
+      gameSession: {
+        active: false,
+        roundNum: 0,
+        judgeOrderIdx: 0,
+        questionQueue: [],
+        scores: {}, // playerId -> session score (dual-synced with player.score)
+        round: null // active round state
+      },
+
+      // Pass-and-Play local viewing cursor
+      localPass: {
+        order: [], // playerIds
+        cursor: 0,
+        revealed: false
+      }
+    };
+
+    // Participant-side isolated state (zero admin data)
+    const roleState = {
+      pin: '',
+      brokerIdx: 0,
+      playerId: '',
+      name: '',
+      avatar: AVATARS[0],
+      teamId: '',
+      joined: false,
+      pendingApproval: false,
+      mqttConnected: false,
+      publicState: null,
+      secret: null, // private ROLE_SECRET from to-player/<id>
+      secretVisible: false,
+      bluffTipIdx: 0,
+      pendingAnswerPayload: [], // Buffered payloads flushed automatically on reconnect
+      judgeSelectedId: null,
+      audiencePickId: null,
+      shutUpBannerText: ''
+    };
+
+    let hostClient = null;
+    let participantClient = null;
+    let _lastPublicPayload = '';
+    let _roundTimerHandle = null;
+    let _shutUpTimerHandle = null;
+    let _confirmResolver = null;
+    let _hostFailoverTried = new Set();
+
+    // =========================================================================
+    // 5. UTILITIES & SAFE STORAGE
+    // =========================================================================
+    function esc(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function normalizeName(name) {
+      return String(name || '').trim().toLowerCase().replace(/\s+/g, ' ');
+    }
+
+    function generatePin() {
+      return String(Math.floor(100000 + Math.random() * 900000));
+    }
+
+    function generateId(prefix = 'p') {
+      return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+    }
+
+    function fisherYates(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function safeStorageGet(key) {
+      try { return window.localStorage.getItem(key); } catch (_) { return null; }
+    }
+
+    function safeStorageSet(key, val) {
+      try { window.localStorage.setItem(key, val); return true; } catch (_) { return false; }
+    }
+
+    function safeStorageRemove(key) {
+      try { window.localStorage.removeItem(key); } catch (_) {}
+    }
+
+    function showToast(msg, type = 'info') {
+      const stack = document.getElementById('toastStack');
+      if (!stack) return;
+      const colors = {
+        info: 'bg-slate-900/95 border-cyan-400/50 text-cyan-100',
+        success: 'bg-emerald-950/95 border-emerald-400/60 text-emerald-100',
+        warn: 'bg-amber-950/95 border-amber-400/60 text-amber-100',
+        error: 'bg-rose-950/95 border-rose-400/60 text-rose-100'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-2xl text-xs sm:text-sm font-bold transition-all duration-300 ${colors[type] || colors.info}`;
+      el.textContent = msg;
+      stack.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateX(20px)';
+        setTimeout(() => el.remove(), 300);
+      }, 3200);
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('hidden-el');
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('hidden-el');
+    }
+
+    function openConfirmModal(title, body, okLabel = '確定') {
+      return new Promise(resolve => {
+        _confirmResolver = resolve;
+        document.getElementById('confirmModalTitle').textContent = title;
+        document.getElementById('confirmModalBody').textContent = body;
+        document.getElementById('confirmModalOkBtn').textContent = okLabel;
+        openModal('confirmModal');
+      });
+    }
+
+    window.closeConfirmModal = function(result) {
+      closeModal('confirmModal');
+      if (_confirmResolver) {
+        const fn = _confirmResolver;
+        _confirmResolver = null;
+        fn(Boolean(result));
+      }
+    };
+
+    window.closeModal = closeModal;
+
+    window.toggleMute = function() {
+      SFX.muted = !SFX.muted;
+      const icon = SFX.muted ? '🔇' : '🔊';
+      const hm = document.getElementById('headerMuteBtn');
+      const pm = document.getElementById('pMuteBtn');
+      if (hm) hm.textContent = icon;
+      if (pm) pm.textContent = icon;
+      if (!SFX.muted) SFX.click();
+    };
+
+    function fireConfetti(big = false) {
+      try {
+        if (typeof confetti === 'function') {
+          confetti({
+            particleCount: big ? 130 : 65,
+            spread: big ? 95 : 70,
+            origin: { y: 0.62 },
+            colors: ['#facc15', '#ff2e63', '#00e5ff', '#10b981']
+          });
+        }
+      } catch (_) {}
+    }
+
+    function spawnDanmaku(text, senderName = '') {
+      const layer = document.getElementById('danmakuLayer');
+      if (!layer) return;
+      const el = document.createElement('div');
+      const topPct = 14 + Math.random() * 62;
+      el.className = 'danmaku-item px-4 py-1.5 rounded-full bg-slate-900/90 border border-amber-400/50 text-white font-extrabold text-sm sm:text-base shadow-xl';
+      el.style.top = `${topPct}vh`;
+      el.innerHTML = `<span class="text-amber-300 mr-1.5">${esc(senderName)}</span>${esc(text)}`;
+      layer.appendChild(el);
+      setTimeout(() => el.remove(), 6500);
+    }
+
+    // =========================================================================
+    // 6. QUESTION BANK & CUSTOM DECK STORAGE
+    // =========================================================================
+    function loadCustomDeck() {
+      try {
+        const raw = safeStorageGet(STORAGE_CUSTOM_DECK);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) state.customQuestions = parsed;
+        }
+      } catch (_) {
+        state.customQuestions = [];
+      }
+    }
+
+    function saveCustomDeck() {
+      safeStorageSet(STORAGE_CUSTOM_DECK, JSON.stringify(state.customQuestions));
+      updateHeaderDeckCount();
+    }
+
+    function getAllQuestions() {
+      return [...state.customQuestions, ...DEFAULT_QUESTIONS];
+    }
+
+    function getEligibleQuestions() {
+      const enabled = new Set(state.settings.enabledCats);
+      const list = getAllQuestions().filter(q => enabled.has(q.cat));
+      return list.length > 0 ? list : getAllQuestions();
+    }
+
+    function updateHeaderDeckCount() {
+      const el = document.getElementById('headerDeckCount');
+      if (el) el.textContent = String(getAllQuestions().length);
+    }
+
+    // =========================================================================
+    // 7. DUAL-SYNCED SCORING & PLAYER HISTORY (hk-party-hub-builder)
+    // =========================================================================
+    function getPlayerById(id) {
+      return state.players.find(p => p.id === id) || null;
+    }
+
+    function syncHistoryRecord(player) {
+      if (!player) return;
+      const snap = {
+        lastId: player.id,
+        name: player.name,
+        avatar: player.avatar,
+        teamId: player.teamId || '',
+        score: player.score || 0,
+        stats: { ...(player.stats || {}) }
+      };
+      state.playerTeamHistory.byId[player.id] = snap;
+      const norm = normalizeName(player.name);
+      if (norm) state.playerTeamHistory.byName[norm] = snap;
+    }
+
+    function recordScoreLog(text) {
+      const time = new Date().toLocaleTimeString('zh-HK', { hour12: false, hour: '2-digit', minute: '2-digit' });
+      state.scoreLogs.unshift(`${time} · ${text}`);
+      if (state.scoreLogs.length > 20) state.scoreLogs.length = 20;
+    }
+
+    // Dual-synced positive/round scoring: updates BOTH gameSession.scores[id] AND player.score
+    function addSessionScore(playerId, delta, reason) {
+      const p = getPlayerById(playerId);
+      if (!p) return;
+      const curSess = state.gameSession.scores[playerId] || 0;
+      state.gameSession.scores[playerId] = Math.max(0, curSess + delta);
+      p.score = (p.score || 0) + delta;
+      syncHistoryRecord(p);
+      recordScoreLog(`${p.avatar} ${p.name} ${delta >= 0 ? '+' : ''}${delta} (${reason})`);
+      renderAdminRoster();
+      broadcastRoomState(true);
+    }
+
+    // Direct player score adjustment (used for Host Enforcement -100 penalties — never clamped by session score!)
+    function addPlayerScore(playerId, delta, reason) {
+      const p = getPlayerById(playerId);
+      if (!p) return;
+      p.score = (p.score || 0) + delta;
+      syncHistoryRecord(p);
+      recordScoreLog(`${p.avatar} ${p.name} ${delta >= 0 ? '+' : ''}${delta} (${reason})`);
+      if (delta < 0) {
+        SFX.penalty();
+        showToast(`⚠️ 已扣分：${p.name} ${delta} 分（${reason}）`, 'warn');
+      } else {
+        showToast(`✨ 已加分：${p.name} +${delta} 分`, 'success');
+      }
+      renderAdminRoster();
+      broadcastRoomState(true);
+    }
+
+    window.hostPenaltyPlayer = function(playerId, amount = -100, reason = '主持人執法扣分') {
+      addPlayerScore(playerId, amount, reason);
+      renderAdminStage();
+    };
+
+    // Remap stale player ID across active 9 Upper round state upon reconnect
+    function remapPlayerIdAcrossActiveGame(oldId, newId) {
+      if (!oldId || !newId || oldId === newId) return;
+      if (state.gameSession.scores[oldId] !== undefined) {
+        state.gameSession.scores[newId] = state.gameSession.scores[oldId];
+        delete state.gameSession.scores[oldId];
+      }
+      const r = state.gameSession.round;
+      if (r) {
+        if (r.judgeId === oldId) r.judgeId = newId;
+        if (r.realPlayerId === oldId) r.realPlayerId = newId;
+        if (r.votedPlayerId === oldId) r.votedPlayerId = newId;
+        r.speakers = r.speakers.map(id => (id === oldId ? newId : id));
+        r.shutUpVictims = r.shutUpVictims.map(id => (id === oldId ? newId : id));
+        if (r.audienceGuesses && r.audienceGuesses[oldId]) {
+          r.audienceGuesses[newId] = r.audienceGuesses[oldId];
+          delete r.audienceGuesses[oldId];
+        }
+        if (r.roundDelta && r.roundDelta[oldId] !== undefined) {
+          r.roundDelta[newId] = r.roundDelta[oldId];
+          delete r.roundDelta[oldId];
+        }
+      }
+      if (state.localPass.order.length) {
+        state.localPass.order = state.localPass.order.map(id => (id === oldId ? newId : id));
+      }
+    }
+
+    // =========================================================================
+    // 8. HOST JOIN / MODERATION / RECONNECT ENGINE
+    // =========================================================================
+    function createEmptyStats() {
+      return { judgeWins: 0, bluffWins: 0, realWins: 0, shutUpsTaken: 0, comebackWins: 0 };
+    }
+
+    function handleIncomingJoinRequest(payload) {
+      const incomingId = String(payload.playerId || '').trim();
+      const rawName = String(payload.name || '').trim().slice(0, 14);
+      const avatar = AVATARS.includes(payload.avatar) ? payload.avatar : AVATARS[0];
+      if (!incomingId || !rawName) return;
+
+      const norm = normalizeName(rawName);
+
+      // 1. Check if already active in lobby (same ID or same normalized name -> seamless reconnect!)
+      let existing = state.players.find(p => p.id === incomingId) ||
+                     state.players.find(p => normalizeName(p.name) === norm);
+
+      if (existing) {
+        const oldId = existing.id;
+        existing.id = incomingId;
+        existing.avatar = avatar;
+        existing.online = true;
+        remapPlayerIdAcrossActiveGame(oldId, incomingId);
+        syncHistoryRecord(existing);
+        sendPrivateToPlayer(incomingId, {
+          type: 'JOIN_APPROVED',
+          restored: true,
+          player: { id: existing.id, name: existing.name, avatar: existing.avatar, teamId: existing.teamId, score: existing.score }
+        });
+        pushSecretIfRoundActive(existing.id);
+        renderAdminRoster();
+        renderAdminStage();
+        broadcastRoomState(true);
+        showToast(`🔄 ${existing.avatar} ${existing.name} 已無縫重連返原位！`, 'success');
+        return;
+      }
+
+      // 2. Check offline reconnect history (after disconnect or Clear-Without-History-Wipe)
+      const hist = state.playerTeamHistory.byId[incomingId] || state.playerTeamHistory.byName[norm];
+      if (hist) {
+        const oldId = hist.lastId;
+        const restoredPlayer = {
+          id: incomingId,
+          name: hist.name || rawName,
+          avatar: avatar || hist.avatar || AVATARS[0],
+          teamId: hist.teamId || '',
+          score: hist.score || 0,
+          online: true,
+          stats: { ...createEmptyStats(), ...(hist.stats || {}) }
+        };
+        state.players.push(restoredPlayer);
+        remapPlayerIdAcrossActiveGame(oldId, incomingId);
+        syncHistoryRecord(restoredPlayer);
+        sendPrivateToPlayer(incomingId, {
+          type: 'JOIN_APPROVED',
+          restored: true,
+          player: { id: restoredPlayer.id, name: restoredPlayer.name, avatar: restoredPlayer.avatar, teamId: restoredPlayer.teamId, score: restoredPlayer.score }
+        });
+        pushSecretIfRoundActive(restoredPlayer.id);
+        renderAdminRoster();
+        renderAdminStage();
+        broadcastRoomState(true);
+        SFX.join();
+        showToast(`⚡ ${restoredPlayer.avatar} ${restoredPlayer.name} 已從紀錄自動恢復原位！`, 'success');
+        return;
+      }
+
+      // 3. Brand new player -> check requireApproval
+      if (!state.requireApproval) {
+        admitNewPlayer({ id: incomingId, name: rawName, avatar, teamId: '' });
+      } else {
+        // Deduplicate pending
+        const idx = state.pendingPlayers.findIndex(p => p.id === incomingId || normalizeName(p.name) === norm);
+        const req = { id: incomingId, name: rawName, avatar, teamId: '', requestedAt: Date.now() };
+        if (idx >= 0) state.pendingPlayers[idx] = req;
+        else state.pendingPlayers.push(req);
+
+        sendPrivateToPlayer(incomingId, { type: 'JOIN_PENDING', name: rawName });
+        SFX.join();
+        updatePendingIndicators();
+        renderPendingModalList();
+        showToast(`🔔 新入房申請：${avatar} ${rawName}`, 'warn');
+      }
+    }
+
+    function admitNewPlayer({ id, name, avatar, teamId = '' }) {
+      const player = {
+        id,
+        name,
+        avatar,
+        teamId,
+        score: 0,
+        online: true,
+        stats: createEmptyStats()
+      };
+      state.players.push(player);
+      syncHistoryRecord(player);
+      sendPrivateToPlayer(id, {
+        type: 'JOIN_APPROVED',
+        restored: false,
+        player: { id: player.id, name: player.name, avatar: player.avatar, teamId: player.teamId, score: 0 }
+      });
+      SFX.join();
+      renderAdminRoster();
+      renderAdminStage();
+      broadcastRoomState(true);
+    }
+
+    function updatePendingIndicators() {
+      const count = state.pendingPlayers.length;
+      const banner = document.getElementById('globalApprovalBanner');
+      const bannerText = document.getElementById('globalApprovalText');
+      const headerBtn = document.getElementById('headerPendingBtn');
+      const headerCount = document.getElementById('headerPendingCount');
+
+      if (count > 0 && state.playMode === 'online') {
+        banner.classList.remove('hidden-el');
+        headerBtn.classList.remove('hidden-el');
+        headerCount.textContent = String(count);
+        const names = state.pendingPlayers.slice(0, 3).map(p => `${p.avatar}${p.name}`).join('、');
+        bannerText.textContent = `有 ${count} 位新玩家申請入房：${names}${count > 3 ? '…' : ''}`;
+      } else {
+        banner.classList.add('hidden-el');
+        headerBtn.classList.add('hidden-el');
+      }
+    }
+
+    window.openPendingModal = function() {
+      renderPendingModalList();
+      openModal('pendingModal');
+    };
+
+    function renderPendingModalList() {
+      const wrap = document.getElementById('pendingModalList');
+      if (!wrap) return;
+      if (state.pendingPlayers.length === 0) {
+        wrap.innerHTML = `<div class="text-center py-8 text-slate-400 text-sm font-bold">暫時冇待批核申請 👍</div>`;
+        return;
+      }
+      wrap.innerHTML = state.pendingPlayers.map(p => `
+        <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-2xl bg-slate-900/85 border border-white/10">
+          <div class="flex items-center gap-2.5">
+            <span class="text-2xl">${esc(p.avatar)}</span>
+            <div>
+              <div class="font-black text-white text-sm">${esc(p.name)}</div>
+              <div class="text-[11px] text-slate-400">申請加入房間</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <select onchange="setPendingTeam('${esc(p.id)}', this.value)" class="px-2 py-1 rounded-lg bg-slate-950 border border-white/15 text-xs text-slate-200 font-bold">
+              ${TEAMS_META.map(t => `<option value="${t.id}" ${p.teamId === t.id ? 'selected' : ''}>${t.name}</option>`).join('')}
+            </select>
+            <button onclick="approvePendingOne('${esc(p.id)}')" class="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs">批核</button>
+            <button onclick="rejectPendingOne('${esc(p.id)}')" class="px-2.5 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 text-rose-300 font-bold text-xs">拒絕</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    window.setPendingTeam = function(id, teamId) {
+      const p = state.pendingPlayers.find(x => x.id === id);
+      if (p) p.teamId = teamId;
+    };
+
+    window.approvePendingOne = function(id) {
+      const idx = state.pendingPlayers.findIndex(x => x.id === id);
+      if (idx < 0) return;
+      const [req] = state.pendingPlayers.splice(idx, 1);
+      admitNewPlayer(req);
+      updatePendingIndicators();
+      renderPendingModalList();
+      if (state.pendingPlayers.length === 0) closeModal('pendingModal');
+    };
+
+    window.rejectPendingOne = function(id) {
+      const idx = state.pendingPlayers.findIndex(x => x.id === id);
+      if (idx < 0) return;
+      const [req] = state.pendingPlayers.splice(idx, 1);
+      sendPrivateToPlayer(req.id, { type: 'PLAYER_REMOVED', reason: '主持人未批核你的入房申請' });
+      updatePendingIndicators();
+      renderPendingModalList();
+    };
+
+    window.approveAllPending = function() {
+      const list = state.pendingPlayers.splice(0);
+      list.forEach(req => admitNewPlayer(req));
+      updatePendingIndicators();
+      renderPendingModalList();
+      closeModal('pendingModal');
+      if (list.length) showToast(`✅ 已批核全部 ${list.length} 位玩家！`, 'success');
+    };
+
+    window.rejectAllPending = function() {
+      const list = state.pendingPlayers.splice(0);
+      list.forEach(req => sendPrivateToPlayer(req.id, { type: 'PLAYER_REMOVED', reason: '主持人已拒絕入房申請' }));
+      updatePendingIndicators();
+      renderPendingModalList();
+      closeModal('pendingModal');
+    };
+
+    window.toggleRequireApproval = function() {
+      state.requireApproval = !state.requireApproval;
+      SFX.click();
+      renderAdminRoster();
+      showToast(state.requireApproval ? '🔒 已開啟新玩家入房批核' : '🔓 已開放自由即時入房', 'info');
+    };
+
+    window.openClearPlayersModal = function() {
+      document.getElementById('chkClearHistory').checked = false;
+      openModal('clearPlayersModal');
+    };
+
+    window.executeClearAllPlayers = function() {
+      const clearHist = document.getElementById('chkClearHistory').checked;
+      // Privately notify every player & pending player so phones return cleanly to #authGate
+      state.players.forEach(p => {
+        sendPrivateToPlayer(p.id, { type: 'PLAYER_REMOVED', reason: '主持人已清空房間名單' });
+      });
+      state.pendingPlayers.forEach(p => {
+        sendPrivateToPlayer(p.id, { type: 'PLAYER_REMOVED', reason: '主持人已清空房間名單' });
+      });
+
+      state.players = [];
+      state.pendingPlayers = [];
+      if (clearHist) {
+        state.playerTeamHistory = { byId: {}, byName: {} };
+      }
+      stopRoundTimer();
+      state.phase = 'lobby';
+      state.gameSession = { active: false, roundNum: 0, judgeOrderIdx: 0, questionQueue: [], scores: {}, round: null };
+
+      closeModal('clearPlayersModal');
+      updatePendingIndicators();
+      renderAdminRoster();
+      renderAdminStage();
+      broadcastRoomState(true);
+      showToast(clearHist ? '🧹 已清空全部玩家及重連紀錄' : '🧹 已清空玩家（保留重連原位紀錄）', 'info');
+    };
+
+    window.removeSinglePlayer = async function(id) {
+      const p = getPlayerById(id);
+      if (!p) return;
+      const ok = await openConfirmModal('移除玩家', `確定要將 ${p.avatar} ${p.name} 移出房間嗎？`, '移出房間');
+      if (!ok) return;
+      state.players = state.players.filter(x => x.id !== id);
+      sendPrivateToPlayer(id, { type: 'PLAYER_REMOVED', reason: '主持人已將你移出房間' });
+      renderAdminRoster();
+      renderAdminStage();
+      broadcastRoomState(true);
+    };
+
+    window.setPlayerTeam = function(id, teamId) {
+      const p = getPlayerById(id);
+      if (!p) return;
+      p.teamId = teamId;
+      syncHistoryRecord(p);
+      renderAdminRoster();
+      broadcastRoomState(true);
+    };
+
+    window.openAddPlayerModal = function() {
+      document.getElementById('manualPlayerInput').value = '';
+      openModal('addPlayerModal');
+      setTimeout(() => document.getElementById('manualPlayerInput').focus(), 60);
+    };
+
+    window.submitManualPlayers = function() {
+      const raw = document.getElementById('manualPlayerInput').value || '';
+      const names = raw.split(/[\n,，、]+/).map(s => s.trim()).filter(Boolean);
+      if (!names.length) {
+        showToast('請輸入至少一位玩家名稱', 'warn');
+        return;
+      }
+      let added = 0;
+      names.forEach(name => {
+        const clean = name.slice(0, 14);
+        if (state.players.some(p => normalizeName(p.name) === normalizeName(clean))) return;
+        const avatar = AVATARS[(state.players.length + added) % AVATARS.length];
+        const p = {
+          id: generateId('local'),
+          name: clean,
+          avatar,
+          teamId: '',
+          score: 0,
+          online: true,
+          isLocalOnly: true,
+          stats: createEmptyStats()
+        };
+        state.players.push(p);
+        syncHistoryRecord(p);
+        added++;
+      });
+      closeModal('addPlayerModal');
+      if (added > 0) {
+        SFX.join();
+        renderAdminRoster();
+        renderAdminStage();
+        broadcastRoomState(true);
+        showToast(`✅ 已登記 ${added} 位現場玩家`, 'success');
+      } else {
+        showToast('名單內已有重複名稱', 'warn');
+      }
+    };
+
+    // =========================================================================
+    // 9. MQTT-OVER-WSS SYNC PROTOCOL (hk-party-hub-builder compliant)
+    // =========================================================================
+    function topicHostOnline(pin) { return `${TOPIC_PREFIX}/${pin}/host-online`; }
+    function topicToHost(pin) { return `${TOPIC_PREFIX}/${pin}/to-host`; }
+    function topicPublicState(pin) { return `${TOPIC_PREFIX}/${pin}/state/public`; }
+    function topicToPlayer(pin, pid) { return `${TOPIC_PREFIX}/${pin}/to-player/${pid}`; }
+
+    function getJoinUrl() {
+      const base = `${window.location.origin}${window.location.pathname}`;
+      return `${base}#join=${state.pin}-${state.brokerIdx}`;
+    }
+
+    function updateHostConnectionUI(status) {
+      const dot = document.getElementById('hostMqttDot');
+      if (!dot) return;
+      dot.className = 'w-2.5 h-2.5 rounded-full ' + (
+        status === 'connected' ? 'bg-emerald-400' :
+        status === 'connecting' ? 'bg-amber-400 animate-pulse' :
+        'bg-rose-500'
+      );
+    }
+
+    function connectHostMqtt(brokerIdx = state.brokerIdx) {
+      if (state.playMode !== 'online') return;
+      if (typeof mqtt === 'undefined') {
+        updateHostConnectionUI('error');
+        showToast('⚠️ MQTT 套件未能載入（請檢查網絡或切去單機輪傳模式）', 'warn');
+        return;
+      }
+      state.brokerIdx = brokerIdx;
+      _hostFailoverTried.add(brokerIdx);
+      const broker = MQTT_BROKERS[brokerIdx] || MQTT_BROKERS[0];
+
+      if (hostClient) {
+        try { hostClient.end(true); } catch (_) {}
+        hostClient = null;
+      }
+
+      updateHostConnectionUI('connecting');
+      renderQrCodes();
+
+      try {
+        hostClient = mqtt.connect(broker.url, {
+          protocolVersion: 4,
+          keepalive: 45,
+          connectTimeout: 2600,
+          reconnectPeriod: 1200,
+          clean: true,
+          clientId: `hk9u_host_${state.pin}_${Math.random().toString(16).slice(2, 7)}`
+        });
+
+        let connectedOnce = false;
+
+        hostClient.on('connect', () => {
+          connectedOnce = true;
+          state.mqttConnected = true;
+          updateHostConnectionUI('connected');
+          hostClient.subscribe(topicToHost(state.pin), { qos: 1 }, () => {});
+          // Retained host-online signal (QoS 0)
+          hostClient.publish(
+            topicHostOnline(state.pin),
+            JSON.stringify({ app: APP_ID, pin: state.pin, brokerIdx: state.brokerIdx, ts: Date.now() }),
+            { qos: 0, retain: true }
+          );
+          broadcastRoomState(true);
+          renderQrCodes();
+          renderBrokerModalList();
+        });
+
+        hostClient.on('message', (topic, message) => {
+          if (topic !== topicToHost(state.pin)) return;
+          try {
+            const payload = JSON.parse(message.toString());
+            handleHostReceivedMessage(payload);
+          } catch (_) {}
+        });
+
+        hostClient.on('error', () => {
+          state.mqttConnected = false;
+          updateHostConnectionUI('error');
+          if (!connectedOnce) tryHostFailover();
+        });
+
+        hostClient.on('close', () => {
+          state.mqttConnected = false;
+          updateHostConnectionUI('connecting');
+          if (!connectedOnce) tryHostFailover();
+        });
+      } catch (_) {
+        updateHostConnectionUI('error');
+        tryHostFailover();
+      }
+    }
+
+    function tryHostFailover() {
+      for (let i = 0; i < MQTT_BROKERS.length; i++) {
+        if (!_hostFailoverTried.has(i)) {
+          showToast(`🔄 自動切換連線節點至 ${MQTT_BROKERS[i].name}...`, 'info');
+          connectHostMqtt(i);
+          return;
+        }
+      }
+    }
+
+    window.reconnectHostMqtt = function() {
+      _hostFailoverTried = new Set([state.brokerIdx]);
+      connectHostMqtt(state.brokerIdx);
+      showToast('🔄 正在重新連線節點...', 'info');
+    };
+
+    window.selectBroker = function(idx) {
+      _hostFailoverTried = new Set([idx]);
+      connectHostMqtt(idx);
+      showToast(`🌐 已切換至 ${MQTT_BROKERS[idx].name}，QR Code 已更新`, 'success');
+      closeModal('networkModal');
+    };
+
+    function sendPrivateToPlayer(playerId, payload) {
+      if (state.playMode !== 'online' || !hostClient || !state.mqttConnected || !playerId) return;
+      try {
+        hostClient.publish(
+          topicToPlayer(state.pin, playerId),
+          JSON.stringify({ ...payload, ts: Date.now() }),
+          { qos: 1 }
+        );
+      } catch (_) {}
+    }
+
+    // Sanitized public snapshot — NEVER leaks realPlayerId or realAnswer during active phases!
+    function buildPublicState() {
+      const r = state.gameSession.round;
+      const isReveal = state.phase === 'reveal';
+      return {
+        app: APP_ID,
+        pin: state.pin,
+        phase: state.phase,
+        roundNum: state.gameSession.roundNum,
+        totalRounds: state.settings.totalRounds,
+        players: state.players.map(p => ({
+          id: p.id,
+          name: p.name,
+          avatar: p.avatar,
+          teamId: p.teamId || '',
+          score: p.score || 0
+        })),
+        round: r ? {
+          term: r.question.term,
+          cat: r.question.cat,
+          judgeId: r.judgeId,
+          speakers: r.speakers,
+          speakerIdx: r.speakerIdx,
+          timerLeft: r.timerLeft,
+          timerPaused: r.timerPaused,
+          shutUpLeft: r.shutUpLeft,
+          shutUpVictims: r.shutUpVictims,
+          audienceGuessCount: Object.keys(r.audienceGuesses || {}).length,
+          // Strictly only exposed at Reveal phase!
+          ...(isReveal ? {
+            realPlayerId: r.realPlayerId,
+            votedPlayerId: r.votedPlayerId,
+            realAnswer: r.question.answer,
+            hints: r.question.hints || [],
+            outcome: r.outcome,
+            roundDelta: r.roundDelta || {},
+            comebackId: r.comebackId || null
+          } : {})
+        } : null,
+        awards: state.phase === 'podium' ? computePodiumAwards() : null
+      };
+    }
+
+    function broadcastRoomState(force = false) {
+      if (state.playMode !== 'online' || !hostClient || !state.mqttConnected) return;
+      try {
+        const snapshot = buildPublicState();
+        const json = JSON.stringify(snapshot);
+        if (!force && json === _lastPublicPayload) return;
+        _lastPublicPayload = json;
+        hostClient.publish(topicPublicState(state.pin), json, { qos: 0 });
+      } catch (_) {}
+    }
+
+    function handleHostReceivedMessage(payload) {
+      if (!payload || !payload.type) return;
+      switch (payload.type) {
+        case 'JOIN_REQ':
+          handleIncomingJoinRequest(payload);
+          break;
+        case 'REACTION': {
+          const p = getPlayerById(payload.playerId);
+          if (!p) return;
+          const pack = REACTION_PACK.find(x => x.id === payload.reactionId);
+          if (pack) spawnDanmaku(pack.text, `${p.avatar} ${p.name}`);
+          break;
+        }
+        case 'JUDGE_SHUT_UP': {
+          const r = state.gameSession.round;
+          if (!r || state.phase !== 'speaking') return;
+          if (payload.playerId !== r.judgeId) return;
+          triggerShutUpCard();
+          break;
+        }
+        case 'JUDGE_PICK': {
+          const r = state.gameSession.round;
+          if (!r || state.phase !== 'judging') return;
+          if (payload.playerId !== r.judgeId) return;
+          if (!r.speakers.includes(payload.targetId)) return;
+          finalizeJudgePick(payload.targetId);
+          break;
+        }
+        case 'AUDIENCE_GUESS': {
+          const r = state.gameSession.round;
+          if (!r || state.phase !== 'judging') return;
+          if (!getPlayerById(payload.playerId)) return;
+          r.audienceGuesses[payload.playerId] = payload.targetId;
+          renderAdminStage();
+          broadcastRoomState();
+          break;
+        }
+        case 'PING_SYNC': {
+          const p = getPlayerById(payload.playerId);
+          if (p) {
+            p.online = true;
+            pushSecretIfRoundActive(p.id);
+            broadcastRoomState(true);
+          }
+          break;
+        }
+      }
+    }
+
+    // --- Participant MQTT Client ---
+    function updateParticipantConnUI(status, text) {
+      const dot = document.getElementById('pMqttDot');
+      const lbl = document.getElementById('pConnText');
+      if (dot) {
+        dot.className = 'w-2 h-2 rounded-full ' + (
+          status === 'connected' ? 'bg-emerald-400' :
+          status === 'connecting' ? 'bg-amber-400 animate-pulse' :
+          'bg-rose-500'
+        );
+      }
+      if (lbl) lbl.textContent = text;
+    }
+
+    function connectParticipantMqtt() {
+      if (!roleState.pin) return;
+      if (typeof mqtt === 'undefined') {
+        updateParticipantConnUI('error', '無法載入連線模組');
+        return;
+      }
+      const broker = MQTT_BROKERS[roleState.brokerIdx] || MQTT_BROKERS[0];
+      if (participantClient) {
+        try { participantClient.end(true); } catch (_) {}
+        participantClient = null;
+      }
+
+      updateParticipantConnUI('connecting', '連線中...');
+
+      try {
+        participantClient = mqtt.connect(broker.url, {
+          protocolVersion: 4,
+          keepalive: 45,
+          connectTimeout: 2600,
+          reconnectPeriod: 1200,
+          clean: true,
+          clientId: `hk9u_p_${roleState.pin}_${Math.random().toString(16).slice(2, 8)}`
+        });
+
+        participantClient.on('connect', () => {
+          roleState.mqttConnected = true;
+          updateParticipantConnUI('connected', `已連線 · 房號 ${roleState.pin}`);
+          participantClient.subscribe(topicHostOnline(roleState.pin), { qos: 0 });
+          participantClient.subscribe(topicPublicState(roleState.pin), { qos: 0 });
+          if (roleState.playerId) {
+            participantClient.subscribe(topicToPlayer(roleState.pin, roleState.playerId), { qos: 1 });
+          }
+          flushPendingParticipantPayloads();
+          if (roleState.joined && roleState.playerId) {
+            publishToHost({ type: 'PING_SYNC', playerId: roleState.playerId }, 0);
+          }
+        });
+
+        participantClient.on('message', (topic, msg) => {
+          try {
+            const data = JSON.parse(msg.toString());
+            if (topic === topicPublicState(roleState.pin)) {
+              handleParticipantPublicState(data);
+            } else if (roleState.playerId && topic === topicToPlayer(roleState.pin, roleState.playerId)) {
+              handleParticipantPrivateMessage(data);
+            }
+          } catch (_) {}
+        });
+
+        participantClient.on('close', () => {
+          roleState.mqttConnected = false;
+          updateParticipantConnUI('connecting', '重新連線中...');
+        });
+
+        participantClient.on('error', () => {
+          roleState.mqttConnected = false;
+          updateParticipantConnUI('error', '連線異常，重試中...');
+        });
+      } catch (_) {
+        updateParticipantConnUI('error', '連線失敗');
+      }
+    }
+
+    function publishToHost(payload, qos = 1) {
+      if (!roleState.pin) return;
+      if (!participantClient || !roleState.mqttConnected) {
+        // Buffer critical actions in roleState.pendingAnswerPayload and flush on reconnect
+        if (qos === 1) {
+          roleState.pendingAnswerPayload.push({ payload, qos });
+          showToast('📡 網絡暫斷，已暫存操作，重連後自動送出', 'warn');
+        }
+        return;
+      }
+      try {
+        participantClient.publish(topicToHost(roleState.pin), JSON.stringify(payload), { qos }, (err) => {
+          if (err && qos === 1) {
+            roleState.pendingAnswerPayload.push({ payload, qos });
+          }
+        });
+      } catch (_) {
+        if (qos === 1) roleState.pendingAnswerPayload.push({ payload, qos });
+      }
+    }
+
+    function flushPendingParticipantPayloads() {
+      if (!participantClient || !roleState.mqttConnected || !roleState.pendingAnswerPayload.length) return;
+      const queued = roleState.pendingAnswerPayload.splice(0);
+      queued.forEach(item => publishToHost(item.payload, item.qos));
+    }
+
+    // Mobile Safari wake-up & network-switch auto-resume listeners
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState !== 'visible') return;
+      if (state.isParticipant) {
+        if (!roleState.mqttConnected && roleState.pin) {
+          connectParticipantMqtt();
+        } else if (roleState.joined && roleState.playerId) {
+          publishToHost({ type: 'PING_SYNC', playerId: roleState.playerId }, 0);
+        }
+      } else if (state.playMode === 'online') {
+        if (!state.mqttConnected) {
+          connectHostMqtt(state.brokerIdx);
+        } else {
+          broadcastRoomState(true);
+        }
+      }
+    });
+
+    window.addEventListener('online', () => {
+      if (state.isParticipant) {
+        if (roleState.pin) connectParticipantMqtt();
+      } else if (state.playMode === 'online') {
+        connectHostMqtt(state.brokerIdx);
+      }
+    });
+
+    // =========================================================================
+    // 10. 9 UPPER GAME ENGINE (Online + Pass-and-Play)
+    // =========================================================================
+    function stopRoundTimer() {
+      if (_roundTimerHandle) {
+        clearInterval(_roundTimerHandle);
+        _roundTimerHandle = null;
+      }
+    }
+
+    window.startNewGame = function() {
+      if (state.players.length < 3) {
+        showToast('最少需要 3 位玩家先可以開波（1個諗樣＋1個老實人＋1個9upper）！', 'warn');
+        return;
+      }
+      SFX.unlock();
+      SFX.win();
+
+      // Reset session scores (keep or fresh? Fresh match resets session & player scores for fair match)
+      state.gameSession = {
+        active: true,
+        roundNum: 0,
+        judgeOrderIdx: 0,
+        questionQueue: fisherYates(getEligibleQuestions()),
+        scores: {},
+        round: null
+      };
+      state.players.forEach(p => {
+        p.score = 0;
+        p.stats = createEmptyStats();
+        state.gameSession.scores[p.id] = 0;
+        syncHistoryRecord(p);
+      });
+      state.scoreLogs = [];
+
+      startNextRound();
+    };
+
+    window.startNextRound = function() {
+      if (state.players.length < 3) {
+        showToast('需要至少 3 位玩家繼續下一局！', 'warn');
+        return;
+      }
+      stopRoundTimer();
+
+      // Check round limit
+      if (state.settings.totalRounds > 0 && state.gameSession.roundNum >= state.settings.totalRounds) {
+        goToPodium();
+        return;
+      }
+
+      // Refill shuffled deck if exhausted
+      if (!state.gameSession.questionQueue.length) {
+        state.gameSession.questionQueue = fisherYates(getEligibleQuestions());
+      }
+      const question = state.gameSession.questionQueue.shift();
+
+      state.gameSession.roundNum += 1;
+
+      // Rotate Judge cleanly
+      const judge = state.players[state.gameSession.judgeOrderIdx % state.players.length];
+      state.gameSession.judgeOrderIdx += 1;
+
+      // Shuffle non-judge players for speaking order & randomly pick 1 Realupper
+      const nonJudges = state.players.filter(p => p.id !== judge.id);
+      const speakers = fisherYates(nonJudges.map(p => p.id));
+      const realPlayerId = speakers[Math.floor(Math.random() * speakers.length)];
+
+      state.gameSession.round = {
+        question,
+        judgeId: judge.id,
+        realPlayerId,
+        speakers,
+        speakerIdx: 0,
+        timerLeft: state.settings.peekSeconds,
+        timerPaused: false,
+        shutUpLeft: state.settings.shutUpPerRound,
+        shutUpVictims: [],
+        votedPlayerId: null,
+        audienceGuesses: {},
+        outcome: null,
+        roundDelta: {},
+        comebackId: null
+      };
+
+      state.phase = 'role_assign';
+
+      if (state.playMode === 'local') {
+        // Pass-and-Play order: Judge first (or everyone in roster order so nobody knows who's real)
+        state.localPass = {
+          order: state.players.map(p => p.id),
+          cursor: 0,
+          revealed: false
+        };
+      } else {
+        // Online mode: push private ROLE_SECRET over to-player/<id> + start 9s countdown!
+        pushAllRoundSecrets();
+        startPeekCountdown();
+      }
+
+      renderAdminRoster();
+      renderAdminStage();
+      broadcastRoomState(true);
+    };
+
+    function buildSecretForPlayer(playerId) {
+      const r = state.gameSession.round;
+      if (!r) return null;
+      if (playerId === r.judgeId) {
+        return {
+          type: 'ROLE_SECRET',
+          roundNum: state.gameSession.roundNum,
+          role: 'judge',
+          term: r.question.term,
+          cat: r.question.cat,
+          shutUpLeft: r.shutUpLeft
+        };
+      }
+      if (playerId === r.realPlayerId) {
+        return {
+          type: 'ROLE_SECRET',
+          roundNum: state.gameSession.roundNum,
+          role: 'real',
+          term: r.question.term,
+          cat: r.question.cat,
+          realAnswer: r.question.answer,
+          hints: r.question.hints || []
+        };
+      }
+      return {
+        type: 'ROLE_SECRET',
+        roundNum: state.gameSession.roundNum,
+        role: 'liar',
+        term: r.question.term,
+        cat: r.question.cat
+      };
+    }
+
+    function pushSecretIfRoundActive(playerId) {
+      if (state.playMode !== 'online' || !state.gameSession.round) return;
+      if (['role_assign', 'speaking', 'judging', 'reveal'].includes(state.phase)) {
+        const secret = buildSecretForPlayer(playerId);
+        if (secret) sendPrivateToPlayer(playerId, secret);
+      }
+    }
+
+    function pushAllRoundSecrets() {
+      state.players.forEach(p => {
+        const secret = buildSecretForPlayer(p.id);
+        if (secret) sendPrivateToPlayer(p.id, secret);
+      });
+    }
+
+    function startPeekCountdown() {
+      stopRoundTimer();
+      const r = state.gameSession.round;
+      if (!r || state.settings.peekSeconds <= 0) return;
+      r.timerLeft = state.settings.peekSeconds;
+      r.timerPaused = false;
+      _roundTimerHandle = setInterval(() => {
+        if (!state.gameSession.round || state.phase !== 'role_assign') {
+          stopRoundTimer();
+          return;
+        }
+        if (state.gameSession.round.timerPaused) return;
+        state.gameSession.round.timerLeft -= 1;
+        if (state.gameSession.round.timerLeft > 0) {
+          SFX.tick(state.gameSession.round.timerLeft <= 3);
+        } else {
+          SFX.timeUp();
+          stopRoundTimer();
+        }
+        updateTimerDomInPlace();
+        broadcastRoomState();
+      }, 1000);
+    }
+
+    window.beginSpeakingPhase = function() {
+      const r = state.gameSession.round;
+      if (!r) return;
+      stopRoundTimer();
+      state.phase = 'speaking';
+      r.speakerIdx = 0;
+      r.timerLeft = state.settings.speakSeconds;
+      r.timerPaused = false;
+      startSpeakingTimer();
+      renderAdminStage();
+      broadcastRoomState(true);
+    };
+
+    function startSpeakingTimer() {
+      stopRoundTimer();
+      const r = state.gameSession.round;
+      if (!r || state.settings.speakSeconds <= 0) return;
+      _roundTimerHandle = setInterval(() => {
+        if (!state.gameSession.round || state.phase !== 'speaking') {
+          stopRoundTimer();
+          return;
+        }
+        if (state.gameSession.round.timerPaused) return;
+        if (state.gameSession.round.timerLeft > 0) {
+          state.gameSession.round.timerLeft -= 1;
+          if (state.gameSession.round.timerLeft <= 5 && state.gameSession.round.timerLeft > 0) {
+            SFX.tick(true);
+          } else if (state.gameSession.round.timerLeft === 0) {
+            SFX.timeUp();
+          }
+          updateTimerDomInPlace();
+          broadcastRoomState();
+        }
+      }, 1000);
+    }
+
+    function updateTimerDomInPlace() {
+      const r = state.gameSession.round;
+      const el = document.getElementById('stageTimerText');
+      if (el && r) {
+        el.textContent = r.timerLeft > 0 ? `${r.timerLeft}s` : '時間到！';
+        el.classList.toggle('text-rose-400', r.timerLeft <= 5);
+        el.classList.toggle('text-amber-300', r.timerLeft > 5);
+      }
+    }
+
+    window.toggleTimerPause = function() {
+      const r = state.gameSession.round;
+      if (!r) return;
+      r.timerPaused = !r.timerPaused;
+      SFX.click();
+      renderAdminStage();
+      broadcastRoomState(true);
+    };
+
+    window.extendSpeakTimer = function(sec = 15) {
+      const r = state.gameSession.round;
+      if (!r) return;
+      r.timerLeft += sec;
+      SFX.click();
+      updateTimerDomInPlace();
+      broadcastRoomState(true);
+    };
+
+    window.nextSpeakerOrJudge = function() {
+      const r = state.gameSession.round;
+      if (!r) return;
+      SFX.click();
+      if (r.speakerIdx + 1 < r.speakers.length) {
+        r.speakerIdx += 1;
+        r.timerLeft = state.settings.speakSeconds;
+        r.timerPaused = false;
+        startSpeakingTimer();
+        renderAdminStage();
+        broadcastRoomState(true);
+      } else {
+        enterJudgingPhase();
+      }
+    };
+
+    window.enterJudgingPhase = function() {
+      stopRoundTimer();
+      state.phase = 'judging';
+      renderAdminStage();
+      broadcastRoomState(true);
+    };
+
+    // --- 🔥 SIGNATURE HK MECHANIC: 「收皮啦！」 SHUT UP CARD ---
+    window.triggerShutUpCard = function() {
+      const r = state.gameSession.round;
+      if (!r || state.phase !== 'speaking') return;
+      if (r.shutUpLeft <= 0) {
+        showToast('今局「收皮啦！」卡已經用晒啦！', 'warn');
+        return;
+      }
+
+      const victimId = r.speakers[r.speakerIdx];
+      const victim = getPlayerById(victimId);
+      const judge = getPlayerById(r.judgeId);
+      if (!victim) return;
+
+      if (r.shutUpLeft < 99) r.shutUpLeft -= 1;
+      if (!r.shutUpVictims.includes(victimId)) r.shutUpVictims.push(victimId);
+      victim.stats.shutUpsTaken = (victim.stats.shutUpsTaken || 0) + 1;
+      syncHistoryRecord(victim);
+
+      // Visual & Audio Explosion!
+      SFX.shutUp();
+      document.body.classList.add('shake-now');
+      setTimeout(() => document.body.classList.remove('shake-now'), 500);
+
+      const overlay = document.getElementById('shutUpOverlay');
+      const sub = document.getElementById('shutUpSubtitle');
+      sub.textContent = `${judge ? judge.avatar + ' ' + judge.name : '諗樣'} 一巴打斷咗 ${victim.avatar} ${victim.name}！`;
+      overlay.classList.remove('hidden-el');
+
+      // Notify victim privately!
+      sendPrivateToPlayer(victimId, {
+        type: 'SHUT_UP_HIT',
+        by: judge ? judge.name : '諗樣'
+      });
+
+      if (_shutUpTimerHandle) clearTimeout(_shutUpTimerHandle);
+      _shutUpTimerHandle = setTimeout(() => dismissShutUpOverlay(), 2600);
+
+      // Immediately advance to next speaker (or judging if last)
+      if (r.speakerIdx + 1 < r.speakers.length) {
+        r.speakerIdx += 1;
+        r.timerLeft = state.settings.speakSeconds;
+        r.timerPaused = false;
+        startSpeakingTimer();
+      } else {
+        stopRoundTimer();
+        state.phase = 'judging';
+      }
+
+      renderAdminStage();
+      broadcastRoomState(true);
+    };
+
+    window.dismissShutUpOverlay = function() {
+      document.getElementById('shutUpOverlay').classList.add('hidden-el');
+      if (_shutUpTimerHandle) {
+        clearTimeout(_shutUpTimerHandle);
+        _shutUpTimerHandle = null;
+      }
+    };
+
+    // --- Judging & Reveal Settlement ---
+    window.hostPickJudgeChoice = async function(targetId) {
+      const target = getPlayerById(targetId);
+      if (!target) return;
+      const ok = await openConfirmModal(
+        '確認諗樣判定',
+        `確定指認 ${target.avatar} ${target.name} 係真正「老實人」並即刻開估嗎？`,
+        '揭曉真相！'
+      );
+      if (!ok) return;
+      finalizeJudgePick(targetId);
+    };
+
+    function finalizeJudgePick(targetId) {
+      const r = state.gameSession.round;
+      if (!r || state.phase !== 'judging') return;
+      stopRoundTimer();
+
+      r.votedPlayerId = targetId;
+      r.roundDelta = {};
+      const judge = getPlayerById(r.judgeId);
+      const realP = getPlayerById(r.realPlayerId);
+      const picked = getPlayerById(targetId);
+
+      if (targetId === r.realPlayerId) {
+        // Judge caught the Realupper -> Both +200!
+        r.outcome = 'real_win';
+        if (judge) {
+          judge.stats.judgeWins = (judge.stats.judgeWins || 0) + 1;
+          r.roundDelta[judge.id] = 200;
+          addSessionScore(judge.id, 200, '諗樣成功破案');
+        }
+        if (realP) {
+          realP.stats.realWins = (realP.stats.realWins || 0) + 1;
+          r.roundDelta[realP.id] = 200;
+          addSessionScore(realP.id, 200, '老實人成功過關');
+        }
+        SFX.win();
+        fireConfetti(false);
+      } else {
+        // 9upper fooled the Judge -> Picked 9upper +300 (+50 Comeback Bonus if Shut-Up victim!)
+        r.outcome = 'liar_win';
+        if (picked) {
+          picked.stats.bluffWins = (picked.stats.bluffWins || 0) + 1;
+          let bonus = 300;
+          if (r.shutUpVictims.includes(picked.id)) {
+            bonus += 50;
+            r.comebackId = picked.id;
+            picked.stats.comebackWins = (picked.stats.comebackWins || 0) + 1;
+          }
+          r.roundDelta[picked.id] = bonus;
+          addSessionScore(picked.id, bonus, r.comebackId ? '9up 成功＋收皮反殺王' : '成功呃到諗樣');
+        }
+        SFX.bluffSuccess();
+        fireConfetti(false);
+      }
+
+      state.phase = 'reveal';
+      renderAdminRoster();
+      renderAdminStage();
+      broadcastRoomState(true);
+    }
+
+    function computePodiumAwards() {
+      if (!state.players.length) return [];
+      const sorted = [...state.players].sort((a, b) => (b.score || 0) - (a.score || 0));
+      const awards = [];
+      if (sorted[0]) {
+        awards.push({ icon: '🏆', title: '一代 9up 之王', player: sorted[0], desc: `總分 ${sorted[0].score} 分傲視全場` });
+      }
+      const bestBluffer = [...state.players].sort((a, b) => (b.stats?.bluffWins || 0) - (a.stats?.bluffWins || 0))[0];
+      if (bestBluffer && (bestBluffer.stats?.bluffWins || 0) > 0) {
+        awards.push({ icon: '🤥', title: '奧斯卡吹水影帝', player: bestBluffer, desc: `成功呃到諗樣 ${bestBluffer.stats.bluffWins} 次` });
+      }
+      const bestJudge = [...state.players].sort((a, b) => (b.stats?.judgeWins || 0) - (a.stats?.judgeWins || 0))[0];
+      if (bestJudge && (bestJudge.stats?.judgeWins || 0) > 0) {
+        awards.push({ icon: '🕵️', title: '金田一諗樣神探', player: bestJudge, desc: `火眼金睛估中 ${bestJudge.stats.judgeWins} 次` });
+      }
+      const mostShutUp = [...state.players].sort((a, b) => (b.stats?.shutUpsTaken || 0) - (a.stats?.shutUpsTaken || 0))[0];
+      if (mostShutUp && (mostShutUp.stats?.shutUpsTaken || 0) > 0) {
+        awards.push({ icon: '✋', title: '收皮專業戶', player: mostShutUp, desc: `慘食「收皮啦！」${mostShutUp.stats.shutUpsTaken} 次` });
+      }
+      return awards.map(a => ({
+        icon: a.icon,
+        title: a.title,
+        desc: a.desc,
+        playerName: `${a.player.avatar} ${a.player.name}`
+      }));
+    }
+
+    window.goToPodium = function() {
+      stopRoundTimer();
+      state.phase = 'podium';
+      SFX.win();
+      fireConfetti(true);
+      renderAdminStage();
+      broadcastRoomState(true);
+    };
+
+    window.confirmReturnLobby = async function() {
+      if (state.phase === 'lobby') return;
+      const ok = await openConfirmModal('返回大廳', '確定要結束目前對局並返回大廳設定嗎？（玩家名單會保留）', '返回大廳');
+      if (!ok) return;
+      stopRoundTimer();
+      state.phase = 'lobby';
+      state.gameSession.round = null;
+      renderAdminStage();
+      broadcastRoomState(true);
+    };
+
+    // --- Pass-and-Play Local Controls ---
+    window.localRevealHold = function(show) {
+      state.localPass.revealed = show;
+      const card = document.getElementById('localSecretRevealBox');
+      const veil = document.getElementById('localSecretVeilBox');
+      if (card && veil) {
+        card.classList.toggle('hidden-el', !show);
+        veil.classList.toggle('hidden-el', show);
+      }
+      if (show) SFX.click();
+    };
+
+    window.localNextPassPlayer = function() {
+      SFX.click();
+      state.localPass.revealed = false;
+      if (state.localPass.cursor + 1 < state.localPass.order.length) {
+        state.localPass.cursor += 1;
+        renderAdminStage();
+      } else {
+        beginSpeakingPhase();
+      }
+    };
+
+    // =========================================================================
+    // 11. ADMIN RENDERERS
+    // =========================================================================
+    window.switchPlayMode = function(mode) {
+      if (state.playMode === mode) return;
+      state.playMode = mode;
+      SFX.click();
+      updateModeHeaderUI();
+      if (mode === 'online') {
+        _hostFailoverTried = new Set();
+        connectHostMqtt(state.brokerIdx);
+      } else {
+        if (hostClient) {
+          try { hostClient.end(true); } catch (_) {}
+          hostClient = null;
+        }
+        state.mqttConnected = false;
+      }
+      updatePendingIndicators();
+      renderAdminRoster();
+      renderAdminStage();
+    };
+
+    function updateModeHeaderUI() {
+      const online = state.playMode === 'online';
+      document.getElementById('btnModeOnline').className = `px-2.5 py-1.5 rounded-lg transition ${online ? 'bg-cyan-400 text-slate-950 font-black' : 'text-slate-400 hover:text-white'}`;
+      document.getElementById('btnModeLocal').className = `px-2.5 py-1.5 rounded-lg transition ${!online ? 'bg-amber-400 text-slate-950 font-black' : 'text-slate-400 hover:text-white'}`;
+      document.getElementById('hostModeBadge').textContent = online ? '📡 多人手機連線模式 (MQTT)' : '📱 單機輪傳模式 (Pass-and-Play)';
+      document.getElementById('headerPinBtn').classList.toggle('hidden-el', !online);
+      document.getElementById('headerNetBtn').classList.toggle('hidden-el', !online);
+      document.getElementById('approvalToggleBar').classList.toggle('hidden-el', !online);
+    }
+
+    function renderQrCodes() {
+      const url = getJoinUrl();
+      document.getElementById('headerPinValue').textContent = state.pin;
+      document.getElementById('modalPinValue').textContent = state.pin;
+      document.getElementById('modalJoinUrlText').textContent = url;
+
+      const targets = [
+        { id: 'qrContainer', size: 172 },
+        { id: 'modalQrContainer', size: 230 }
+      ];
+      targets.forEach(t => {
+        const el = document.getElementById(t.id);
+        if (!el) return;
+        el.innerHTML = '';
+        if (typeof QRCode !== 'undefined') {
+          try {
+            new QRCode(el, {
+              text: url,
+              width: t.size,
+              height: t.size,
+              colorDark: '#0b1020',
+              colorLight: '#ffffff',
+              correctLevel: QRCode.CorrectLevel.M
+            });
+          } catch (_) {
+            el.innerHTML = `<div class="p-4 text-xs text-slate-900 font-bold">房號：${esc(state.pin)}</div>`;
+          }
+        } else {
+          el.innerHTML = `<div class="p-4 text-xs text-slate-900 font-bold">離線模式<br/>房號：${esc(state.pin)}</div>`;
+        }
+      });
+    }
+
+    window.openQrModal = function() {
+      renderQrCodes();
+      openModal('qrModal');
+    };
+
+    window.copyJoinUrl = function() {
+      const url = getJoinUrl();
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url).then(() => showToast('📋 已複製入房連結！', 'success')).catch(() => showToast('請長按連結手動複製', 'info'));
+        } else {
+          showToast('請長按連結手動複製', 'info');
+        }
+      } catch (_) {
+        showToast('請長按連結手動複製', 'info');
+      }
+    };
+
+    window.regenerateRoomPin = async function() {
+      const ok = await openConfirmModal('更換房間號碼', '換新房號後，手機玩家需要掃描新 QR Code 重新加入。確定更換？', '換新房號');
+      if (!ok) return;
+      state.pin = generatePin();
+      safeStorageSet(STORAGE_HOST_PIN, state.pin);
+      _hostFailoverTried = new Set();
+      connectHostMqtt(state.brokerIdx);
+      renderQrCodes();
+      showToast(`🆕 新房號已產生：${state.pin}`, 'success');
+    };
+
+    function renderAdminRoster() {
+      document.getElementById('rosterCountBadge').textContent = `${state.players.length}人`;
+      const btnApp = document.getElementById('btnToggleApproval');
+      if (btnApp) {
+        btnApp.textContent = state.requireApproval ? 'ON · 需批核' : 'OFF · 自由入';
+        btnApp.className = `px-3 py-1 rounded-full font-extrabold text-xs transition ${state.requireApproval ? 'bg-emerald-500 text-slate-950' : 'bg-slate-700 text-slate-300'}`;
+      }
+
+      const listEl = document.getElementById('adminRosterList');
+      if (!state.players.length) {
+        listEl.innerHTML = `
+          <div class="text-center py-8 px-3 rounded-2xl bg-slate-900/50 border border-dashed border-white/15">
+            <div class="text-3xl mb-2">🎙️</div>
+            <div class="font-bold text-sm text-slate-300">暫未有玩家加入</div>
+            <div class="text-xs text-slate-400 mt-1">${state.playMode === 'online' ? '請叫朋友掃左邊 QR Code，或按「+ 手動加人」' : '請按右上角「+ 手動加人」輸入現場玩家名稱（至少3位）'}</div>
+          </div>
+        `;
+      } else {
+        const sorted = [...state.players].sort((a, b) => (b.score || 0) - (a.score || 0));
+        const r = state.gameSession.round;
+        listEl.innerHTML = sorted.map((p, idx) => {
+          const isJudge = r && r.judgeId === p.id && state.phase !== 'lobby' && state.phase !== 'podium';
+          const team = TEAMS_META.find(t => t.id === (p.teamId || '')) || TEAMS_META[0];
+          return `
+            <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl bg-slate-900/75 border ${isJudge ? 'border-cyan-400/60' : 'border-white/5'}">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-6 text-center font-black text-xs ${idx === 0 && p.score > 0 ? 'text-amber-300' : 'text-slate-500'}">#${idx + 1}</div>
+                <span class="text-xl shrink-0">${esc(p.avatar)}</span>
+                <div class="min-w-0">
+                  <div class="font-extrabold text-sm text-white truncate flex items-center gap-1.5">
+                    <span>${esc(p.name)}</span>
+                    ${isJudge ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/25 text-cyan-300 font-black">🤔諗樣</span>' : ''}
+                    ${team.id ? `<span class="text-[10px] px-1.5 py-0.5 rounded font-bold" style="background:${team.bg};color:${team.color}">${team.name}</span>` : ''}
+                  </div>
+                  <div class="text-[11px] text-slate-400 flex items-center gap-2">
+                    <span class="font-black text-amber-300">${p.score || 0} 分</span>
+                    ${p.isLocalOnly ? '<span class="text-slate-500">現場登記</span>' : '<span class="text-emerald-400">● 手機連線</span>'}
+                  </div>
+                </div>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <select onchange="setPlayerTeam('${esc(p.id)}', this.value)" title="分組" class="px-1.5 py-1 rounded-lg bg-slate-950 border border-white/10 text-[11px] text-slate-300">
+                  ${TEAMS_META.map(t => `<option value="${t.id}" ${p.teamId === t.id ? 'selected' : ''}>${t.id ? t.name.slice(0,2) : '個人'}</option>`).join('')}
+                </select>
+                <button onclick="removeSinglePlayer('${esc(p.id)}')" class="w-7 h-7 rounded-lg bg-rose-500/10 hover:bg-rose-500/30 text-rose-300 text-xs font-bold" title="移出">✕</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Score Logs
+      const logWrap = document.getElementById('scoreLogWrap');
+      const logList = document.getElementById('scoreLogList');
+      if (state.scoreLogs.length) {
+        logWrap.classList.remove('hidden-el');
+        logList.innerHTML = state.scoreLogs.map(l => `<div class="truncate">${esc(l)}</div>`).join('');
+      } else {
+        logWrap.classList.add('hidden-el');
+      }
+
+      // Team Leaderboard (only shown if any player has a team)
+      const teamCard = document.getElementById('teamLeaderboardCard');
+      const hasTeams = state.players.some(p => p.teamId);
+      if (hasTeams) {
+        teamCard.classList.remove('hidden-el');
+        const sums = {};
+        TEAMS_META.filter(t => t.id).forEach(t => { sums[t.id] = 0; });
+        state.players.forEach(p => { if (p.teamId && sums[p.teamId] !== undefined) sums[p.teamId] += (p.score || 0); });
+        document.getElementById('teamLeaderboardList').innerHTML = TEAMS_META.filter(t => t.id).map(t => `
+          <div class="rounded-2xl p-2.5 border border-white/10 flex items-center justify-between" style="background:${t.bg}">
+            <span class="font-black text-xs" style="color:${t.color}">${t.name}</span>
+            <span class="font-black text-base text-white">${sums[t.id]}</span>
+          </div>
+        `).join('');
+      } else {
+        teamCard.classList.add('hidden-el');
+      }
+    }
+
+    function renderAdminStage() {
+      const stage = document.getElementById('adminStage');
+      if (!stage) return;
+
+      if (state.phase === 'lobby') {
+        renderAdminLobby(stage);
+      } else if (state.phase === 'role_assign') {
+        renderAdminRoleAssign(stage);
+      } else if (state.phase === 'speaking') {
+        renderAdminSpeaking(stage);
+      } else if (state.phase === 'judging') {
+        renderAdminJudging(stage);
+      } else if (state.phase === 'reveal') {
+        renderAdminReveal(stage);
+      } else if (state.phase === 'podium') {
+        renderAdminPodium(stage);
+      }
+    }
+
+    function renderAdminLobby(stage) {
+      const eligibleCount = getEligibleQuestions().length;
+      const canStart = state.players.length >= 3;
+      const isOnline = state.playMode === 'online';
+
+      stage.innerHTML = `
+        <div class="glass rounded-3xl p-5 sm:p-7 relative overflow-hidden">
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+            <div class="${isOnline ? 'md:col-span-7' : 'md:col-span-12'} space-y-4">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-pink-500/20 border border-pink-400/40 text-pink-300 text-xs font-black">
+                🇭🇰 香港原味派對桌遊網頁版 · 3–12人即玩
+              </div>
+              <h1 class="text-4xl sm:text-5xl font-black neon-title text-amber-300 tracking-tight leading-none">
+                9 UPPER 瞎掰王
+              </h1>
+              <p class="text-sm sm:text-base text-slate-300 leading-relaxed">
+                一位<strong class="text-amber-300">老實人</strong>偷睇真相，成班<strong class="text-pink-400">9upper</strong>一本正經地亂吹！
+                <strong class="text-cyan-300">諗樣</strong>隨時掟出<strong class="text-rose-400">「收皮啦！」</strong>打斷廢話，睇下邊個先係真・吹水影帝！
+              </p>
+
+              <!-- Game Settings Grid -->
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 pt-1">
+                <div class="bg-slate-900/80 rounded-2xl p-3 border border-white/10">
+                  <div class="text-[11px] font-bold text-slate-400 mb-1">總局數</div>
+                  <select onchange="updateSetting('totalRounds', Number(this.value))" class="w-full bg-transparent text-amber-300 font-black text-sm focus:outline-none">
+                    <option value="3" ${state.settings.totalRounds === 3 ? 'selected' : ''}>3 局快戰</option>
+                    <option value="5" ${state.settings.totalRounds === 5 ? 'selected' : ''}>5 局標準</option>
+                    <option value="8" ${state.settings.totalRounds === 8 ? 'selected' : ''}>8 局盡興</option>
+                    <option value="0" ${state.settings.totalRounds === 0 ? 'selected' : ''}>無限自由玩</option>
+                  </select>
+                </div>
+                <div class="bg-slate-900/80 rounded-2xl p-3 border border-white/10">
+                  <div class="text-[11px] font-bold text-slate-400 mb-1">偷睇備戰倒數</div>
+                  <select onchange="updateSetting('peekSeconds', Number(this.value))" class="w-full bg-transparent text-cyan-300 font-black text-sm focus:outline-none">
+                    <option value="9" ${state.settings.peekSeconds === 9 ? 'selected' : ''}>經典 9 秒</option>
+                    <option value="15" ${state.settings.peekSeconds === 15 ? 'selected' : ''}>寬鬆 15 秒</option>
+                    <option value="20" ${state.settings.peekSeconds === 20 ? 'selected' : ''}>新手 20 秒</option>
+                    <option value="0" ${state.settings.peekSeconds === 0 ? 'selected' : ''}>手動不限時</option>
+                  </select>
+                </div>
+                <div class="bg-slate-900/80 rounded-2xl p-3 border border-white/10">
+                  <div class="text-[11px] font-bold text-slate-400 mb-1">「收皮啦！」卡</div>
+                  <select onchange="updateSetting('shutUpPerRound', Number(this.value))" class="w-full bg-transparent text-pink-400 font-black text-sm focus:outline-none">
+                    <option value="1" ${state.settings.shutUpPerRound === 1 ? 'selected' : ''}>每局 1 張 (經典)</option>
+                    <option value="2" ${state.settings.shutUpPerRound === 2 ? 'selected' : ''}>每局 2 張 (狠辣)</option>
+                    <option value="99" ${state.settings.shutUpPerRound === 99 ? 'selected' : ''}>無限吐槽</option>
+                  </select>
+                </div>
+                <div class="bg-slate-900/80 rounded-2xl p-3 border border-white/10">
+                  <div class="text-[11px] font-bold text-slate-400 mb-1">每人發言限時</div>
+                  <select onchange="updateSetting('speakSeconds', Number(this.value))" class="w-full bg-transparent text-emerald-300 font-black text-sm focus:outline-none">
+                    <option value="30" ${state.settings.speakSeconds === 30 ? 'selected' : ''}>30 秒</option>
+                    <option value="45" ${state.settings.speakSeconds === 45 ? 'selected' : ''}>45 秒 (推薦)</option>
+                    <option value="60" ${state.settings.speakSeconds === 60 ? 'selected' : ''}>60 秒</option>
+                    <option value="0" ${state.settings.speakSeconds === 0 ? 'selected' : ''}>不限時</option>
+                  </select>
+                </div>
+                <div class="col-span-2 bg-slate-900/80 rounded-2xl p-3 border border-white/10 flex items-center justify-between">
+                  <div>
+                    <div class="text-[11px] font-bold text-slate-400">已啟用題目</div>
+                    <div class="text-sm font-black text-white">${eligibleCount} 條題目待抽</div>
+                  </div>
+                  <button onclick="openDeckModal()" class="px-3 py-1.5 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 text-amber-300 border border-amber-400/40 text-xs font-black">管理／加自訂題</button>
+                </div>
+              </div>
+
+              <!-- Category Chips -->
+              <div class="flex flex-wrap gap-1.5 pt-1">
+                ${Object.entries(CATEGORIES).map(([key, meta]) => {
+                  const active = state.settings.enabledCats.includes(key);
+                  return `<button onclick="toggleCategory('${key}')" class="px-3 py-1 rounded-full text-xs font-extrabold border transition ${active ? 'bg-cyan-500/25 border-cyan-400 text-cyan-200' : 'bg-slate-900/60 border-white/10 text-slate-500'}">${meta.label}</button>`;
+                }).join('')}
+              </div>
+
+              <!-- Start Button -->
+              <div class="pt-2 flex flex-wrap items-center gap-3">
+                <button onclick="startNewGame()" ${canStart ? '' : 'disabled'} class="flex-1 min-w-[210px] py-4 px-6 rounded-2xl font-black text-lg sm:text-xl shadow-2xl transition ${canStart ? 'bg-gradient-to-r from-amber-400 via-orange-400 to-pink-500 text-slate-950 hover:brightness-110 active:scale-[0.98]' : 'bg-slate-800 text-slate-500 cursor-not-allowed'}">
+                  ${canStart ? `🎬 開始《9 UPPER》對決（${state.players.length}人）` : `⏳ 至少需要 3 位玩家（目前 ${state.players.length}/3）`}
+                </button>
+                ${!isOnline ? `<button onclick="openAddPlayerModal()" class="py-4 px-5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm">➕ 登記現場玩家</button>` : ''}
+              </div>
+            </div>
+
+            ${isOnline ? `
+            <div class="md:col-span-5 flex flex-col items-center justify-center bg-slate-950/60 rounded-3xl p-5 border border-cyan-400/30 neon-cyan-glow text-center">
+              <div class="text-xs font-black text-cyan-300 tracking-wider mb-3">📱 掃描 QR CODE 用手機加入</div>
+              <div class="bg-white p-3 rounded-2xl shadow-xl mb-3 cursor-pointer hover:scale-[1.02] transition" onclick="openQrModal()" title="點擊放大">
+                <div id="qrContainer"></div>
+              </div>
+              <div class="text-[11px] font-bold text-slate-400">房間號碼</div>
+              <div class="font-mono text-3xl font-black tracking-[0.25em] text-amber-300">${esc(state.pin)}</div>
+              <div class="mt-2 flex items-center gap-2">
+                <button onclick="openQrModal()" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-white">🔍 放大投影</button>
+                <button onclick="copyJoinUrl()" class="px-3 py-1.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 text-xs font-bold text-cyan-300">📋 複製連結</button>
+              </div>
+            </div>` : ''}
+          </div>
+        </div>
+      `;
+      if (isOnline) renderQrCodes();
+    }
+
+    function renderAdminRoleAssign(stage) {
+      const r = state.gameSession.round;
+      const judge = getPlayerById(r.judgeId);
+      const catMeta = CATEGORIES[r.question.cat] || { label: '冷知識' };
+
+      if (state.playMode === 'local') {
+        // Pass-and-Play Private Viewing Screen
+        const curPid = state.localPass.order[state.localPass.cursor];
+        const curP = getPlayerById(curPid);
+        const secret = buildSecretForPlayer(curPid);
+        const progress = `${state.localPass.cursor + 1} / ${state.localPass.order.length}`;
+
+        stage.innerHTML = `
+          <div class="glass rounded-3xl p-5 sm:p-7 text-center space-y-5">
+            <div class="flex items-center justify-between text-xs font-bold text-slate-400">
+              <span class="px-3 py-1 rounded-full bg-amber-400/15 text-amber-300">第 ${state.gameSession.roundNum} 局 · 單機輪傳睇牌</span>
+              <span>進度 ${progress}</span>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-slate-900/80 border border-white/10">
+              <div class="text-xs font-bold text-cyan-300 mb-1">${esc(catMeta.label)}</div>
+              <div class="text-2xl sm:text-3xl font-black text-white">${esc(r.question.term)}</div>
+            </div>
+
+            <div class="py-2">
+              <div class="text-sm text-slate-400 font-bold mb-1">請將裝置遞俾</div>
+              <div class="text-3xl sm:text-4xl font-black text-amber-300">${esc(curP?.avatar)} ${esc(curP?.name)}</div>
+            </div>
+
+            <!-- Anti-peek hold/toggle box -->
+            <div id="localSecretVeilBox" class="secret-veil rounded-3xl p-8 bg-gradient-to-br from-slate-800 to-slate-900 border-2 border-dashed border-amber-400/60 cursor-pointer"
+              onpointerdown="localRevealHold(true)" onpointerup="localRevealHold(false)" onpointerleave="localRevealHold(false)" onpointercancel="localRevealHold(false)">
+              <div class="text-5xl mb-3">🙈</div>
+              <div class="text-xl font-black text-amber-300">按住唔放睇你嘅秘密身份</div>
+              <div class="text-xs text-slate-400 mt-1">放開手指即刻遮返住，防止隔離偷望！</div>
+            </div>
+
+            <div id="localSecretRevealBox" class="hidden-el rounded-3xl p-6 border-2 text-left ${secret.role === 'real' ? 'bg-amber-950/70 border-amber-400' : secret.role === 'judge' ? 'bg-cyan-950/70 border-cyan-400' : 'bg-pink-950/70 border-pink-500'}">
+              ${renderSecretCardInner(secret)}
+            </div>
+
+            <div class="pt-2">
+              <button onclick="localNextPassPlayer()" class="w-full py-4 rounded-2xl bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 font-black text-lg shadow-xl active:scale-[0.98] transition">
+                ${state.localPass.cursor + 1 < state.localPass.order.length ? '✅ 睇完遮好，傳俾下一位 →' : '🎤 全部人睇完！即刻開始發言！'}
+              </button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // Online Mode Projector View (NEVER leaks Realupper or Answer!)
+      stage.innerHTML = `
+        <div class="glass rounded-3xl p-6 sm:p-8 text-center space-y-6 neon-cyan-glow">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="px-3.5 py-1 rounded-full bg-amber-400/20 border border-amber-400/40 text-amber-300 font-black text-xs sm:text-sm">
+              第 ${state.gameSession.roundNum} 局 ${state.settings.totalRounds ? `/ ${state.settings.totalRounds}` : ''} · 秘密派牌階段
+            </span>
+            <span class="px-3 py-1 rounded-full bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 font-black text-xs sm:text-sm">
+              🤔 今局諗樣：${esc(judge?.avatar)} ${esc(judge?.name)}
+            </span>
+          </div>
+
+          <div class="py-4 px-4 rounded-3xl bg-slate-950/75 border-2 border-amber-400/50 shadow-2xl">
+            <div class="text-xs sm:text-sm font-extrabold text-cyan-300 mb-2">${esc(catMeta.label)}</div>
+            <div class="text-3xl sm:text-5xl font-black text-white leading-tight tracking-tight">${esc(r.question.term)}</div>
+          </div>
+
+          <div class="flex flex-col items-center justify-center gap-2">
+            <div class="text-sm font-bold text-slate-300">📱 所有人請望自己手機（長按揭牌防偷窺）！老實人快記低答案！</div>
+            <div id="stageTimerText" class="font-mono text-6xl sm:text-7xl font-black ${r.timerLeft <= 3 ? 'text-rose-400' : 'text-amber-300'} drop-shadow-lg">
+              ${state.settings.peekSeconds > 0 ? (r.timerLeft > 0 ? `${r.timerLeft}s` : '時間到！') : '自由備戰'}
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+            <button onclick="beginSpeakingPhase()" class="px-8 py-4 rounded-2xl bg-gradient-to-r from-amber-400 via-orange-400 to-pink-500 text-slate-950 font-black text-lg sm:text-xl shadow-2xl hover:brightness-110 active:scale-95 transition">
+              🎤 準備好！開始輪流 9up 發言 →
+            </button>
+            <button onclick="openHostPeekModal()" class="px-4 py-3 rounded-2xl bg-slate-800/90 hover:bg-slate-700 text-slate-300 font-bold text-xs border border-white/10">🔒 主持備忘</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAdminSpeaking(stage) {
+      const r = state.gameSession.round;
+      const judge = getPlayerById(r.judgeId);
+      const curSpeaker = getPlayerById(r.speakers[r.speakerIdx]);
+      const isLast = r.speakerIdx + 1 >= r.speakers.length;
+
+      stage.innerHTML = `
+        <div class="glass rounded-3xl p-5 sm:p-7 space-y-5">
+          <!-- Round Top Bar -->
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="px-3 py-1 rounded-full bg-pink-500/20 border border-pink-400/40 text-pink-300 font-black text-xs">
+              🎙️ 第 ${state.gameSession.roundNum} 局 · 輪流 9up 演說 (${r.speakerIdx + 1}/${r.speakers.length})
+            </span>
+            <div class="flex items-center gap-2 text-xs font-bold">
+              <span class="px-3 py-1 rounded-full bg-cyan-500/20 text-cyan-300">🤔 諗樣：${esc(judge?.avatar)} ${esc(judge?.name)}</span>
+              <span class="px-3 py-1 rounded-full bg-rose-500/20 text-rose-300">✋ 收皮卡剩餘：${r.shutUpLeft >= 99 ? '無限' : r.shutUpLeft}張</span>
+            </div>
+          </div>
+
+          <!-- Topic Reminder -->
+          <div class="rounded-2xl bg-slate-950/70 border border-white/10 px-4 py-3 text-center">
+            <div class="text-[11px] font-bold text-slate-400">今局題目</div>
+            <div class="text-xl sm:text-3xl font-black text-amber-300">${esc(r.question.term)}</div>
+          </div>
+
+          <!-- Active Speaker Spotlight -->
+          <div class="rounded-3xl p-6 bg-gradient-to-br from-indigo-950/90 via-slate-900/90 to-pink-950/60 border-2 border-amber-400/60 neon-gold-glow flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-4 text-center sm:text-left">
+              <div class="w-20 h-20 rounded-3xl bg-amber-400/20 border-2 border-amber-300 flex items-center justify-center text-5xl shadow-xl">
+                ${esc(curSpeaker?.avatar || '🎤')}
+              </div>
+              <div>
+                <div class="text-xs font-black tracking-widest text-amber-300 uppercase">正在發言 NOW SPEAKING</div>
+                <div class="text-3xl sm:text-4xl font-black text-white mt-0.5">${esc(curSpeaker?.name || '---')}</div>
+                <div class="text-xs text-slate-300 mt-1">請一本正經地解釋呢個冷知識！</div>
+              </div>
+            </div>
+
+            ${state.settings.speakSeconds > 0 ? `
+            <div class="text-center shrink-0">
+              <div id="stageTimerText" class="font-mono text-5xl font-black ${r.timerLeft <= 5 ? 'text-rose-400' : 'text-amber-300'}">
+                ${r.timerLeft > 0 ? `${r.timerLeft}s` : '時間到！'}
+              </div>
+              <div class="flex items-center justify-center gap-1.5 mt-2">
+                <button onclick="toggleTimerPause()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white">${r.timerPaused ? '▶ 繼續' : '⏸ 暫停'}</button>
+                <button onclick="extendSpeakTimer(15)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-cyan-300">+15s</button>
+              </div>
+            </div>` : ''}
+          </div>
+
+          <!-- Action Controls + GIANT SHUT UP BUTTON -->
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+            <button onclick="triggerShutUpCard()" ${r.shutUpLeft <= 0 ? 'disabled' : ''} class="sm:col-span-5 py-4 px-5 rounded-2xl font-black text-lg shadow-xl transition flex items-center justify-center gap-2 ${r.shutUpLeft > 0 ? 'bg-gradient-to-r from-rose-600 to-pink-600 hover:brightness-110 text-white neon-pink-glow active:scale-95' : 'bg-slate-800 text-slate-500 cursor-not-allowed'}">
+              <span>✋</span>
+              <span>收皮啦！打斷佢！</span>
+            </button>
+            <button onclick="nextSpeakerOrJudge()" class="sm:col-span-7 py-4 px-6 rounded-2xl bg-gradient-to-r from-cyan-400 to-emerald-400 text-slate-950 font-black text-lg hover:brightness-110 active:scale-95 transition shadow-xl">
+              ${isLast ? '⚖️ 全部講完！進入諗樣審判 →' : '✅ 講完，下一位發言 →'}
+            </button>
+          </div>
+
+          <!-- Speaking Queue Pills -->
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <span class="text-xs font-bold text-slate-400">發言順序：</span>
+            ${r.speakers.map((pid, i) => {
+              const p = getPlayerById(pid);
+              const shut = r.shutUpVictims.includes(pid);
+              const cur = i === r.speakerIdx;
+              const done = i < r.speakerIdx;
+              return `
+                <span class="px-3 py-1 rounded-full text-xs font-extrabold border ${cur ? 'bg-amber-400 text-slate-950 border-amber-200 scale-105' : shut ? 'bg-rose-950/70 text-rose-300 border-rose-500/40 line-through' : done ? 'bg-slate-800/70 text-slate-400 border-white/5' : 'bg-slate-900/70 text-slate-200 border-white/15'}">
+                  ${i + 1}. ${esc(p?.avatar)} ${esc(p?.name)} ${shut ? '✋' : ''}
+                </span>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAdminJudging(stage) {
+      const r = state.gameSession.round;
+      const judge = getPlayerById(r.judgeId);
+
+      stage.innerHTML = `
+        <div class="glass rounded-3xl p-5 sm:p-7 space-y-5">
+          <div class="text-center space-y-2">
+            <span class="inline-block px-3.5 py-1 rounded-full bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 text-xs font-black">
+              ⚖️ 第 ${state.gameSession.roundNum} 局 · 諗樣審判時刻
+            </span>
+            <h2 class="text-2xl sm:text-4xl font-black text-white">
+              ${esc(judge?.avatar)} ${esc(judge?.name)}，邊個先係真正「老實人」？
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-300">
+              題目：<strong class="text-amber-300">${esc(r.question.term)}</strong>
+              ${state.playMode === 'online' ? ' · 諗樣可直接喺自己手機揀人，或由主持點擊下方頭像代選！' : ' · 請諗樣點擊選出你最相信嘅老實人！'}
+            </p>
+          </div>
+
+          <!-- Candidate Cards -->
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            ${r.speakers.map(pid => {
+              const p = getPlayerById(pid);
+              const shut = r.shutUpVictims.includes(pid);
+              return `
+                <button onclick="hostPickJudgeChoice('${esc(pid)}')" class="group p-4 rounded-3xl bg-slate-900/85 hover:bg-slate-800 border-2 border-white/15 hover:border-amber-400 transition text-center flex flex-col items-center gap-2 active:scale-95">
+                  <div class="text-5xl group-hover:scale-110 transition">${esc(p?.avatar || '🙂')}</div>
+                  <div class="font-black text-base sm:text-lg text-white">${esc(p?.name)}</div>
+                  ${shut ? '<span class="text-[11px] px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 font-bold">✋ 食過收皮卡</span>' : '<span class="text-[11px] text-slate-400 font-semibold">點擊指認為老實人</span>'}
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- Anti-Collusion / Host Enforcement -100 Penalty Bar (hk-party-hub-builder) -->
+          <div class="rounded-2xl bg-rose-950/35 border border-rose-500/30 p-3.5">
+            <div class="text-xs font-black text-rose-300 mb-2">🚨 主持人防作弊執法條（偷睇／爆響口即扣 -100 分）</div>
+            <div class="flex flex-wrap gap-1.5">
+              ${state.players.map(p => `
+                <button onclick="hostPenaltyPlayer('${esc(p.id)}', -100, '偷睇或違規爆響口')" class="px-2.5 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/35 border border-rose-400/30 text-rose-200 text-xs font-bold transition">
+                  ${esc(p.avatar)} ${esc(p.name)} -100
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAdminReveal(stage) {
+      const r = state.gameSession.round;
+      const judge = getPlayerById(r.judgeId);
+      const realP = getPlayerById(r.realPlayerId);
+      const picked = getPlayerById(r.votedPlayerId);
+      const isRealWin = r.outcome === 'real_win';
+      const finishedAll = state.settings.totalRounds > 0 && state.gameSession.roundNum >= state.settings.totalRounds;
+
+      stage.innerHTML = `
+        <div class="glass rounded-3xl p-5 sm:p-7 space-y-5">
+          <!-- Dramatic Outcome Banner -->
+          <div class="rounded-3xl p-6 text-center border-2 ${isRealWin ? 'bg-gradient-to-br from-emerald-950/90 to-cyan-950/90 border-emerald-400' : 'bg-gradient-to-br from-rose-950/90 to-amber-950/90 border-pink-500 neon-pink-glow'}">
+            <div class="text-5xl mb-2">${isRealWin ? '🎉🕵️' : '😈🤡'}</div>
+            <h2 class="text-3xl sm:text-4xl font-black ${isRealWin ? 'text-emerald-300' : 'text-amber-300'}">
+              ${isRealWin ? '成功破案！諗樣捉到真・老實人！' : '中大伏啦！9upper 吹水大成功！'}
+            </h2>
+            <p class="text-sm sm:text-base text-slate-200 mt-2 font-bold">
+              ${isRealWin
+                ? `${esc(judge?.avatar)} ${esc(judge?.name)} (+200分) 準確揀中老實人 ${esc(realP?.avatar)} ${esc(realP?.name)} (+200分)！`
+                : `${esc(judge?.avatar)} ${esc(judge?.name)} 竟然信咗 9upper ${esc(picked?.avatar)} ${esc(picked?.name)}（+${r.roundDelta[picked?.id] || 300}分）！真正的老實人其實係 ${esc(realP?.avatar)} ${esc(realP?.name)}！`
+              }
+            </p>
+            ${r.comebackId ? `
+              <div class="mt-3 inline-block px-4 py-1.5 rounded-full bg-amber-400 text-slate-950 font-black text-xs sm:text-sm animate-bounce">
+                🏅 觸發隱藏成就「收皮反殺王」：食完收皮卡仲呃到諗樣，額外 +50 分！
+              </div>
+            ` : ''}
+          </div>
+
+          <!-- Official Answer Card -->
+          <div class="rounded-3xl p-5 bg-slate-950/80 border border-amber-400/40 space-y-2.5">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <span class="text-xs font-black text-amber-300 uppercase tracking-wider">💡 官方真正冷知識真相</span>
+              <span class="text-xs font-bold text-cyan-300">😇 本局老實人：${esc(realP?.avatar)} ${esc(realP?.name)}</span>
+            </div>
+            <div class="text-xl sm:text-2xl font-black text-white">${esc(r.question.term)}</div>
+            <p class="text-sm sm:text-base text-slate-200 leading-relaxed">${esc(r.question.answer)}</p>
+          </div>
+
+          <!-- Per-Player Round Breakdown -->
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+            ${state.players.map(p => {
+              const roleBadge = p.id === r.judgeId ? '🤔 諗樣' : p.id === r.realPlayerId ? '😇 老實人' : '😈 9upper';
+              const delta = r.roundDelta[p.id] || 0;
+              return `
+                <div class="p-3 rounded-2xl bg-slate-900/80 border ${delta > 0 ? 'border-emerald-400/60' : 'border-white/10'} flex items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="font-extrabold text-xs sm:text-sm text-white truncate">${esc(p.avatar)} ${esc(p.name)}</div>
+                    <div class="text-[11px] text-slate-400">${roleBadge}</div>
+                  </div>
+                  <div class="font-black text-sm ${delta > 0 ? 'text-emerald-300' : 'text-slate-500'}">${delta > 0 ? `+${delta}` : '0'}</div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- Anti-Collusion Enforcement Bar -->
+          <div class="rounded-2xl bg-rose-950/30 border border-rose-500/25 p-3">
+            <div class="text-[11px] font-black text-rose-300 mb-1.5">🚨 賽後執法微調（違規扣 -100 分）</div>
+            <div class="flex flex-wrap gap-1.5">
+              ${state.players.map(p => `
+                <button onclick="hostPenaltyPlayer('${esc(p.id)}', -100, '賽後執法扣分')" class="px-2 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/35 text-rose-200 text-[11px] font-bold">
+                  ${esc(p.avatar)} ${esc(p.name)} -100
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Next Round / Podium Controls -->
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            ${!finishedAll ? `
+              <button onclick="startNextRound()" class="flex-1 py-4 px-6 rounded-2xl bg-gradient-to-r from-amber-400 via-orange-400 to-pink-500 text-slate-950 font-black text-lg shadow-xl hover:brightness-110 active:scale-95 transition">
+                🎲 下一局（輪換下一位諗樣）→
+              </button>
+            ` : ''}
+            <button onclick="goToPodium()" class="${finishedAll ? 'flex-1 bg-gradient-to-r from-amber-400 to-pink-500 text-slate-950' : 'bg-slate-800 hover:bg-slate-700 text-white'} py-4 px-6 rounded-2xl font-black text-lg transition">
+              🏆 ${finishedAll ? '進入終極頒獎台！' : '提早結算頒獎'}
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAdminPodium(stage) {
+      const sorted = [...state.players].sort((a, b) => (b.score || 0) - (a.score || 0));
+      const awards = computePodiumAwards();
+      const top3 = [sorted[1], sorted[0], sorted[2]]; // 2nd, 1st, 3rd visual podium
+
+      stage.innerHTML = `
+        <div class="glass rounded-3xl p-6 sm:p-8 text-center space-y-6 neon-gold-glow">
+          <div>
+            <div class="text-xs font-black tracking-[0.25em] text-amber-300 uppercase">GRAND FINALE</div>
+            <h2 class="text-4xl sm:text-5xl font-black neon-title text-amber-300 mt-1">🏆 9 UPPER 終極頒獎台</h2>
+          </div>
+
+          <!-- Top 3 Podium -->
+          <div class="grid grid-cols-3 gap-3 items-end max-w-xl mx-auto pt-4">
+            ${top3.map((p, slot) => {
+              if (!p) return '<div></div>';
+              const rank = slot === 1 ? 1 : slot === 0 ? 2 : 3;
+              const hClass = rank === 1 ? 'h-40 bg-gradient-to-t from-amber-500/40 to-amber-400/20 border-amber-400' : rank === 2 ? 'h-32 bg-slate-800/80 border-slate-400/50' : 'h-24 bg-orange-950/60 border-orange-500/40';
+              const medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : '🥉';
+              return `
+                <div class="flex flex-col items-center">
+                  <div class="text-4xl sm:text-5xl mb-1">${esc(p.avatar)}</div>
+                  <div class="font-black text-sm sm:text-base text-white truncate max-w-full">${esc(p.name)}</div>
+                  <div class="text-xs font-black text-amber-300 mb-2">${p.score} 分</div>
+                  <div class="w-full ${hClass} rounded-t-2xl border-t-2 border-x-2 flex flex-col items-center justify-center">
+                    <span class="text-2xl sm:text-3xl">${medal}</span>
+                    <span class="text-xs font-black text-slate-200">第 ${rank} 名</span>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- Fun HK Awards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-left">
+            ${awards.map(a => `
+              <div class="p-4 rounded-2xl bg-slate-900/85 border border-white/10 flex items-center gap-3">
+                <div class="text-3xl">${a.icon}</div>
+                <div>
+                  <div class="text-xs font-black text-amber-300">${esc(a.title)}</div>
+                  <div class="font-black text-base text-white">${esc(a.playerName)}</div>
+                  <div class="text-xs text-slate-400">${esc(a.desc)}</div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="flex flex-wrap justify-center gap-3 pt-2">
+            <button onclick="startNewGame()" class="px-7 py-4 rounded-2xl bg-gradient-to-r from-amber-400 to-pink-500 text-slate-950 font-black text-lg shadow-xl">🔄 原班人馬再戰一輪</button>
+            <button onclick="confirmReturnLobby()" class="px-6 py-4 rounded-2xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-base">🏠 返回大廳改設定</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSecretCardInner(secret) {
+      if (!secret) return '';
+      if (secret.role === 'judge') {
+        return `
+          <div class="text-center space-y-2">
+            <div class="text-4xl">🤔</div>
+            <div class="text-xs font-black tracking-widest text-cyan-300 uppercase">今局身份</div>
+            <div class="text-3xl font-black text-white">你係「諗樣」Judge！</div>
+            <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+              留心聽晒所有人點解釋呢條冷知識！覺得邊個吹得太離譜就即刻掟佢<strong>「收皮啦！」</strong>，最後揀出唯一講真話嘅老實人！
+            </p>
+          </div>
+        `;
+      }
+      if (secret.role === 'real') {
+        return `
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="px-3 py-1 rounded-full bg-amber-400 text-slate-950 font-black text-xs">😇 你係「老實人」</span>
+              <span class="text-[11px] text-amber-200 font-bold">全場只有你睇到真相！</span>
+            </div>
+            <div class="text-sm sm:text-base font-bold text-white leading-relaxed bg-slate-950/70 p-3.5 rounded-2xl border border-amber-400/40">
+              ${esc(secret.realAnswer)}
+            </div>
+            ${secret.hints && secret.hints.length ? `
+              <div class="flex flex-wrap gap-1.5 pt-1">
+                ${secret.hints.map(h => `<span class="px-2.5 py-1 rounded-lg bg-amber-400/20 text-amber-200 text-xs font-extrabold">🔑 ${esc(h)}</span>`).join('')}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }
+      const tip = BLUFF_TIPS[roleState.bluffTipIdx % BLUFF_TIPS.length];
+      return `
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="px-3 py-1 rounded-full bg-pink-500 text-white font-black text-xs">😈 你係「9upper」瞎掰人</span>
+            <span class="text-[11px] text-pink-200 font-bold">冇答案，靠你吹！</span>
+          </div>
+          <p class="text-sm font-bold text-white leading-relaxed">
+            面不改容、充滿自信咁即場作故仔！只要呃到諗樣揀你，你即刻獨拎 <strong class="text-amber-300">+300 分</strong>！
+          </p>
+          <div class="p-3 rounded-2xl bg-slate-950/70 border border-pink-400/35 text-xs text-pink-100 leading-relaxed">
+            <div class="font-black text-amber-300 mb-1">💡 吹水靈感：</div>
+            <div>${esc(tip)}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    window.openHostPeekModal = function() {
+      const r = state.gameSession.round;
+      if (!r) return;
+      const realP = getPlayerById(r.realPlayerId);
+      const judge = getPlayerById(r.judgeId);
+      document.getElementById('hostPeekContent').innerHTML = `
+        <div class="p-3 rounded-2xl bg-slate-900 border border-white/10">
+          <div class="text-xs text-slate-400">今局諗樣</div>
+          <div class="font-black text-cyan-300 text-base">${esc(judge?.avatar)} ${esc(judge?.name)}</div>
+        </div>
+        <div class="p-3 rounded-2xl bg-amber-950/60 border border-amber-400/40">
+          <div class="text-xs text-amber-200">真正老實人</div>
+          <div class="font-black text-amber-300 text-lg">${esc(realP?.avatar)} ${esc(realP?.name)}</div>
+        </div>
+        <div class="p-3 rounded-2xl bg-slate-900 border border-white/10">
+          <div class="text-xs text-slate-400 mb-1">官方答案</div>
+          <div class="text-slate-100 leading-relaxed">${esc(r.question.answer)}</div>
+        </div>
+      `;
+      openModal('hostPeekModal');
+    };
+
+    window.updateSetting = function(key, val) {
+      state.settings[key] = val;
+      SFX.click();
+    };
+
+    window.toggleCategory = function(catKey) {
+      const idx = state.settings.enabledCats.indexOf(catKey);
+      if (idx >= 0) {
+        if (state.settings.enabledCats.length <= 1) {
+          showToast('最少要保留一個題庫分類！', 'warn');
+          return;
+        }
+        state.settings.enabledCats.splice(idx, 1);
+      } else {
+        state.settings.enabledCats.push(catKey);
+      }
+      SFX.click();
+      renderAdminStage();
+    };
+
+    // =========================================================================
+    // 12. NETWORK & DECK MODALS
+    // =========================================================================
+    window.openNetworkModal = function() {
+      renderBrokerModalList();
+      openModal('networkModal');
+    };
+
+    function renderBrokerModalList() {
+      const wrap = document.getElementById('brokerListContainer');
+      if (!wrap) return;
+      wrap.innerHTML = MQTT_BROKERS.map(b => {
+        const active = b.idx === state.brokerIdx;
+        return `
+          <button onclick="selectBroker(${b.idx})" class="w-full text-left p-3 rounded-2xl border transition flex items-center justify-between ${active ? 'bg-cyan-500/20 border-cyan-400' : 'bg-slate-900/80 border-white/10 hover:border-white/25'}">
+            <div>
+              <div class="font-black text-sm ${active ? 'text-cyan-300' : 'text-white'}">${esc(b.name)}</div>
+              <div class="text-[11px] text-slate-400">${esc(b.note)}</div>
+            </div>
+            <span class="text-xs font-black ${active ? 'text-emerald-300' : 'text-slate-500'}">${active ? (state.mqttConnected ? '● 使用中' : '連線中') : '切換'}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    window.openDeckModal = function() {
+      renderDeckModal();
+      openModal('deckModal');
+    };
+
+    window.setDeckFilter = function(cat) {
+      state.deckFilter = cat;
+      renderDeckModal();
+    };
+
+    function renderDeckModal() {
+      const all = getAllQuestions();
+      const tabs = document.getElementById('deckFilterTabs');
+      const cats = [['all', `全部 (${all.length})`], ...Object.entries(CATEGORIES).map(([k, v]) => [k, v.short])];
+      tabs.innerHTML = cats.map(([k, lbl]) => `
+        <button onclick="setDeckFilter('${k}')" class="px-2.5 py-1 rounded-lg text-xs font-extrabold ${state.deckFilter === k ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}">${lbl}</button>
+      `).join('');
+
+      const filtered = state.deckFilter === 'all' ? all : all.filter(q => q.cat === state.deckFilter);
+      document.getElementById('deckModalStats').textContent = `顯示 ${filtered.length} 條（自訂 ${state.customQuestions.length} 條）`;
+
+      const listEl = document.getElementById('deckQuestionList');
+      listEl.innerHTML = filtered.map(q => {
+        const isCustom = state.customQuestions.some(c => c.id === q.id);
+        const catMeta = CATEGORIES[q.cat] || { short: '其他' };
+        return `
+          <div class="p-3 rounded-2xl bg-slate-900/75 border border-white/10 flex items-start justify-between gap-3">
+            <div class="space-y-1 min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-[10px] px-2 py-0.5 rounded-full bg-white/10 text-cyan-300 font-bold">${esc(catMeta.short)}</span>
+                <span class="font-black text-sm text-amber-200">${esc(q.term)}</span>
+              </div>
+              <div class="text-xs text-slate-300 leading-relaxed">${esc(q.answer)}</div>
+            </div>
+            ${isCustom ? `<button onclick="deleteCustomQuestion('${esc(q.id)}')" class="shrink-0 px-2.5 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 text-rose-300 text-xs font-bold">刪除</button>` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.addCustomQuestion = function() {
+      const term = document.getElementById('cqTerm').value.trim();
+      const cat = document.getElementById('cqCat').value;
+      const answer = document.getElementById('cqAnswer').value.trim();
+      const hintsRaw = document.getElementById('cqHints').value.trim();
+      if (!term || !answer) {
+        showToast('請填寫「題目名詞」同「真實官方解釋」', 'warn');
+        return;
+      }
+      const hints = hintsRaw ? hintsRaw.split(/[,，、]+/).map(s => s.trim()).filter(Boolean).slice(0, 4) : [];
+      state.customQuestions.unshift({ id: generateId('cq'), cat, term, answer, hints });
+      saveCustomDeck();
+      document.getElementById('cqTerm').value = '';
+      document.getElementById('cqAnswer').value = '';
+      document.getElementById('cqHints').value = '';
+      SFX.join();
+      renderDeckModal();
+      renderAdminStage();
+      showToast('✅ 自訂題目已加入題庫！', 'success');
+    };
+
+    window.deleteCustomQuestion = function(id) {
+      state.customQuestions = state.customQuestions.filter(q => q.id !== id);
+      saveCustomDeck();
+      renderDeckModal();
+      renderAdminStage();
+      showToast('已刪除自訂題目', 'info');
+    };
+
+    window.exportCustomDeck = function() {
+      if (!state.customQuestions.length) {
+        showToast('目前未有自訂題目可匯出', 'warn');
+        return;
+      }
+      try {
+        const blob = new Blob([JSON.stringify(state.customQuestions, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `9upper_custom_deck_${Date.now()}.json`;
+        a.click();
+        URL.revokeObjectURL(a.href);
+        showToast('📤 已匯出自訂題庫 JSON', 'success');
+      } catch (_) {
+        showToast('匯出失敗', 'error');
+      }
+    };
+
+    window.importCustomDeck = function(ev) {
+      const file = ev.target.files && ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const arr = JSON.parse(reader.result);
+          if (!Array.isArray(arr)) throw new Error('bad format');
+          let added = 0;
+          arr.forEach(item => {
+            if (item && item.term && item.answer) {
+              state.customQuestions.unshift({
+                id: generateId('cq'),
+                cat: CATEGORIES[item.cat] ? item.cat : 'custom',
+                term: String(item.term).trim(),
+                answer: String(item.answer).trim(),
+                hints: Array.isArray(item.hints) ? item.hints.slice(0, 4).map(String) : []
+              });
+              added++;
+            }
+          });
+          saveCustomDeck();
+          renderDeckModal();
+          renderAdminStage();
+          showToast(`📥 成功匯入 ${added} 條自訂題目！`, 'success');
+        } catch (_) {
+          showToast('JSON 格式不正確，請確認欄位包含 term 與 answer', 'error');
+        }
+      };
+      reader.readAsText(file);
+      ev.target.value = '';
+    };
+
+    window.openRulesModal = function() { openModal('rulesModal'); };
+
+    // =========================================================================
+    // 13. PARTICIPANT TERMINAL LOGIC & RENDERER (Strictly Read-Only / Isolated)
+    // =========================================================================
+    function getParticipantSessionKey(pin) {
+      return `hk_partyhub_p_session_${pin}`;
+    }
+
+    function saveParticipantSession() {
+      if (!roleState.pin || !roleState.playerId) return;
+      safeStorageSet(getParticipantSessionKey(roleState.pin), JSON.stringify({
+        id: roleState.playerId,
+        name: roleState.name,
+        avatar: roleState.avatar,
+        teamId: roleState.teamId || '',
+        brokerIdx: roleState.brokerIdx,
+        savedAt: Date.now()
+      }));
+    }
+
+    function loadSavedParticipantSession(pin) {
+      try {
+        const raw = safeStorageGet(getParticipantSessionKey(pin));
+        if (!raw) return null;
+        const data = JSON.parse(raw);
+        if (!data || !data.id || !data.name) return null;
+        if (Date.now() - (data.savedAt || 0) > SESSION_TTL_MS) {
+          safeStorageRemove(getParticipantSessionKey(pin));
+          return null;
+        }
+        return data;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function initParticipantUI() {
+      document.getElementById('participantShell').classList.remove('hidden-el');
+      document.getElementById('authPinLabel').textContent = roleState.pin || '請輸入';
+
+      if (!roleState.pin) {
+        document.getElementById('manualPinWrap').classList.remove('hidden-el');
+      }
+
+      // Render avatar picker
+      const grid = document.getElementById('avatarPickerGrid');
+      grid.innerHTML = AVATARS.map(av => `
+        <button type="button" onclick="pickParticipantAvatar('${av}')" data-av="${av}" class="av-btn h-11 rounded-xl text-2xl flex items-center justify-center border transition ${av === roleState.avatar ? 'bg-amber-400/25 border-amber-400 scale-105' : 'bg-slate-900/75 border-white/10'}">${av}</button>
+      `).join('');
+
+      // Check 12-hour saved session for one-tap Rejoin Original Seat banner
+      if (roleState.pin) {
+        const saved = loadSavedParticipantSession(roleState.pin);
+        if (saved) {
+          document.getElementById('rejoinBanner').classList.remove('hidden-el');
+          document.getElementById('rejoinSummary').textContent = `${saved.avatar} ${saved.name} · 房號 ${roleState.pin}`;
+          document.getElementById('pNameInput').value = saved.name;
+          pickParticipantAvatar(saved.avatar);
+        }
+        connectParticipantMqtt();
+      }
+    }
+
+    window.pickParticipantAvatar = function(av) {
+      roleState.avatar = av;
+      document.querySelectorAll('.av-btn').forEach(btn => {
+        const active = btn.getAttribute('data-av') === av;
+        btn.className = `av-btn h-11 rounded-xl text-2xl flex items-center justify-center border transition ${active ? 'bg-amber-400/25 border-amber-400 scale-105' : 'bg-slate-900/75 border-white/10'}`;
+      });
+    };
+
+    window.triggerOneTapRejoin = function() {
+      const saved = loadSavedParticipantSession(roleState.pin);
+      if (!saved) return;
+      SFX.unlock();
+      SFX.click();
+      roleState.playerId = saved.id;
+      roleState.name = saved.name;
+      roleState.avatar = saved.avatar;
+      roleState.teamId = saved.teamId || '';
+      if (participantClient && roleState.mqttConnected) {
+        participantClient.subscribe(topicToPlayer(roleState.pin, roleState.playerId), { qos: 1 });
+      }
+      sendJoinRequestToHost();
+    };
+
+    window.submitParticipantJoin = function() {
+      SFX.unlock();
+      if (!roleState.pin) {
+        const entered = (document.getElementById('manualPinInput').value || '').replace(/\D/g, '').slice(0, 6);
+        if (entered.length !== 6) {
+          showToast('請輸入正確嘅 6 位數字房間號碼', 'warn');
+          return;
+        }
+        roleState.pin = entered;
+        document.getElementById('authPinLabel').textContent = entered;
+        connectParticipantMqtt();
+      }
+      const name = (document.getElementById('pNameInput').value || '').trim().slice(0, 14);
+      if (!name) {
+        showToast('請輸入你嘅花名！', 'warn');
+        return;
+      }
+      const saved = loadSavedParticipantSession(roleState.pin);
+      // Reuse ID if normalized name matches saved session
+      if (saved && normalizeName(saved.name) === normalizeName(name)) {
+        roleState.playerId = saved.id;
+      } else {
+        roleState.playerId = generateId('p');
+      }
+      roleState.name = name;
+      if (participantClient && roleState.mqttConnected) {
+        participantClient.subscribe(topicToPlayer(roleState.pin, roleState.playerId), { qos: 1 });
+      }
+      sendJoinRequestToHost();
+    };
+
+    function sendJoinRequestToHost() {
+      roleState.pendingApproval = true;
+      document.getElementById('pAuthStatusBox').classList.remove('hidden-el');
+      document.getElementById('pAuthStatusText').textContent = '已送出申請，等候主持人批核...';
+      document.getElementById('pJoinBtn').disabled = true;
+      document.getElementById('pJoinBtn').classList.add('opacity-50');
+
+      publishToHost({
+        type: 'JOIN_REQ',
+        playerId: roleState.playerId,
+        name: roleState.name,
+        avatar: roleState.avatar
+      }, 1);
+    }
+
+    function handleParticipantPrivateMessage(msg) {
+      if (!msg || !msg.type) return;
+      switch (msg.type) {
+        case 'JOIN_PENDING':
+          roleState.pendingApproval = true;
+          document.getElementById('pAuthStatusBox').classList.remove('hidden-el');
+          document.getElementById('pAuthStatusText').textContent = '🔔 等候主持人一鍵批核中...';
+          break;
+        case 'JOIN_APPROVED':
+          roleState.joined = true;
+          roleState.pendingApproval = false;
+          if (msg.player) {
+            roleState.name = msg.player.name || roleState.name;
+            roleState.avatar = msg.player.avatar || roleState.avatar;
+            roleState.teamId = msg.player.teamId || '';
+          }
+          saveParticipantSession();
+          document.getElementById('authGate').classList.add('hidden-el');
+          document.getElementById('participantMain').classList.remove('hidden-el');
+          document.getElementById('pHeaderScorePill').classList.remove('hidden-el');
+          SFX.join();
+          showToast(msg.restored ? '⚡ 已成功重連返原位！' : '🎉 成功進入房間！', 'success');
+          renderParticipantMain();
+          break;
+        case 'PLAYER_REMOVED':
+          roleState.joined = false;
+          roleState.pendingApproval = false;
+          roleState.secret = null;
+          document.getElementById('participantMain').classList.add('hidden-el');
+          document.getElementById('authGate').classList.remove('hidden-el');
+          document.getElementById('pHeaderScorePill').classList.add('hidden-el');
+          document.getElementById('pAuthStatusBox').classList.add('hidden-el');
+          document.getElementById('pJoinBtn').disabled = false;
+          document.getElementById('pJoinBtn').classList.remove('opacity-50');
+          showToast(msg.reason || '你已被移出房間', 'warn');
+          break;
+        case 'ROLE_SECRET':
+          roleState.secret = msg;
+          roleState.secretVisible = false;
+          roleState.bluffTipIdx = Math.floor(Math.random() * BLUFF_TIPS.length);
+          roleState.judgeSelectedId = null;
+          roleState.audiencePickId = null;
+          roleState.shutUpBannerText = '';
+          SFX.join();
+          renderParticipantMain();
+          break;
+        case 'SHUT_UP_HIT':
+          roleState.shutUpBannerText = `💀 你剛才被諗樣（${msg.by || '諗樣'}）掟咗「收皮啦！」卡，即刻收聲！`;
+          SFX.shutUp();
+          document.body.classList.add('shake-now');
+          setTimeout(() => document.body.classList.remove('shake-now'), 500);
+          renderParticipantMain();
+          break;
+      }
+    }
+
+    let _lastParticipantRenderKey = '';
+
+    function getParticipantRenderKey(pub) {
+      if (!pub) return 'none';
+      const r = pub.round;
+      const pSig = (pub.players || []).map(p => `${p.id}:${p.score}`).join(',');
+      return [
+        pub.phase,
+        pub.roundNum,
+        pSig,
+        r ? `${r.judgeId}|${r.speakerIdx}|${r.shutUpLeft}|${r.votedPlayerId || ''}|${r.outcome || ''}|${(r.shutUpVictims || []).length}|${r.audienceGuessCount || 0}` : 'nr',
+        roleState.secret ? `${roleState.secret.roundNum}:${roleState.secret.role}` : 'ns',
+        roleState.shutUpBannerText
+      ].join('::');
+    }
+
+    function updateParticipantTimerInPlace(pub) {
+      const el = document.getElementById('pTimerText');
+      if (!el || !pub || !pub.round) return;
+      const t = pub.round.timerLeft;
+      if (pub.phase === 'role_assign') {
+        el.textContent = t > 0 ? `${t}s` : '準備發言！';
+        el.className = `font-mono text-lg ${t <= 3 ? 'text-rose-400' : 'text-cyan-300'}`;
+      } else if (pub.phase === 'speaking') {
+        el.textContent = t > 0 ? `${t}s` : '';
+        el.className = `font-mono text-base ${t <= 5 ? 'text-rose-400' : 'text-amber-300'}`;
+      }
+    }
+
+    function handleParticipantPublicState(pub) {
+      roleState.publicState = pub;
+      if (!roleState.joined) return;
+      const me = (pub.players || []).find(p => p.id === roleState.playerId);
+      if (me) {
+        document.getElementById('pHeaderScore').textContent = String(me.score || 0);
+      }
+      const key = getParticipantRenderKey(pub);
+      if (key === _lastParticipantRenderKey) {
+        // Pure timer tick: mutate timer text in place with zero DOM churn!
+        updateParticipantTimerInPlace(pub);
+        return;
+      }
+      _lastParticipantRenderKey = key;
+      renderParticipantMain();
+    }
+
+    // Participant Interactive Handlers
+    window.toggleParticipantSecret = function(show) {
+      roleState.secretVisible = show;
+      const veil = document.getElementById('pSecretVeil');
+      const box = document.getElementById('pSecretContent');
+      if (veil && box) {
+        veil.classList.toggle('hidden-el', show);
+        box.classList.toggle('hidden-el', !show);
+      }
+      if (show) SFX.click();
+    };
+
+    window.cycleBluffTip = function() {
+      roleState.bluffTipIdx = (roleState.bluffTipIdx + 1) % BLUFF_TIPS.length;
+      SFX.click();
+      renderParticipantMain();
+    };
+
+    window.sendParticipantReaction = function(reactionId) {
+      SFX.click();
+      publishToHost({ type: 'REACTION', playerId: roleState.playerId, reactionId }, 0);
+      showToast('已發射彈幕到大螢幕！', 'info');
+    };
+
+    window.sendJudgeShutUp = function() {
+      SFX.shutUp();
+      publishToHost({ type: 'JUDGE_SHUT_UP', playerId: roleState.playerId }, 1);
+    };
+
+    window.selectJudgeCandidate = function(targetId) {
+      roleState.judgeSelectedId = targetId;
+      SFX.click();
+      renderParticipantMain();
+    };
+
+    window.confirmJudgeCandidate = function() {
+      if (!roleState.judgeSelectedId) return;
+      SFX.click();
+      publishToHost({ type: 'JUDGE_PICK', playerId: roleState.playerId, targetId: roleState.judgeSelectedId }, 1);
+      showToast('⚖️ 已送出審判決定！', 'success');
+    };
+
+    window.sendAudienceGuess = function(targetId) {
+      roleState.audiencePickId = targetId;
+      SFX.click();
+      publishToHost({ type: 'AUDIENCE_GUESS', playerId: roleState.playerId, targetId }, 0);
+      renderParticipantMain();
+    };
+
+    function renderParticipantMain() {
+      const wrap = document.getElementById('participantMain');
+      if (!wrap) return;
+      const pub = roleState.publicState;
+      const me = pub?.players?.find(p => p.id === roleState.playerId);
+
+      if (!pub || pub.phase === 'lobby') {
+        const players = pub?.players || [];
+        wrap.innerHTML = `
+          <div class="glass rounded-3xl p-6 text-center space-y-4">
+            <div class="text-5xl">${esc(roleState.avatar)}</div>
+            <div>
+              <div class="text-xs font-extrabold text-emerald-300">已進入大廳</div>
+              <h2 class="text-2xl font-black text-white mt-0.5">${esc(roleState.name)}</h2>
+              <p class="text-xs text-slate-400 mt-1">等候主持人開始《9 UPPER》對決（目前 ${players.length} 人在房）</p>
+            </div>
+            <div class="flex flex-wrap justify-center gap-1.5 pt-2">
+              ${players.map(p => `<span class="px-2.5 py-1 rounded-full bg-slate-900/80 border border-white/10 text-xs font-bold ${p.id === roleState.playerId ? 'text-amber-300 border-amber-400/50' : 'text-slate-300'}">${esc(p.avatar)} ${esc(p.name)}</span>`).join('')}
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const r = pub.round;
+      const isJudge = r && r.judgeId === roleState.playerId;
+
+      if (pub.phase === 'role_assign') {
+        const secret = roleState.secret;
+        wrap.innerHTML = `
+          <div class="glass rounded-3xl p-5 space-y-4">
+            <div class="flex items-center justify-between text-xs font-black">
+              <span class="text-amber-300">第 ${pub.roundNum} 局 · 偷睇身份</span>
+              <span id="pTimerText" class="font-mono text-lg ${r.timerLeft <= 3 ? 'text-rose-400' : 'text-cyan-300'}">${r.timerLeft > 0 ? `${r.timerLeft}s` : '準備發言！'}</span>
+            </div>
+
+            <div class="p-3.5 rounded-2xl bg-slate-950/80 border border-white/10 text-center">
+              <div class="text-[11px] text-slate-400 font-bold">今局題目</div>
+              <div class="text-xl font-black text-white mt-0.5">${esc(r.term)}</div>
+            </div>
+
+            ${secret ? `
+              <!-- Anti-Peek Hold or Tap Reveal -->
+              <div id="pSecretVeil" class="${roleState.secretVisible ? 'hidden-el' : ''} secret-veil rounded-3xl p-7 bg-gradient-to-br from-slate-800 to-slate-900 border-2 border-dashed border-amber-400/60 text-center cursor-pointer"
+                onclick="toggleParticipantSecret(true)">
+                <div class="text-5xl mb-2">🤫</div>
+                <div class="text-lg font-black text-amber-300">點擊揭開你嘅秘密身份</div>
+                <div class="text-xs text-slate-400 mt-1">小心唔好俾隔離條友偷望到！</div>
+              </div>
+
+              <div id="pSecretContent" class="${roleState.secretVisible ? '' : 'hidden-el'} rounded-3xl p-5 border-2 ${secret.role === 'real' ? 'bg-amber-950/75 border-amber-400' : secret.role === 'judge' ? 'bg-cyan-950/75 border-cyan-400' : 'bg-pink-950/75 border-pink-500'} space-y-3">
+                ${renderSecretCardInner(secret)}
+                <div class="flex gap-2 pt-1">
+                  ${secret.role === 'liar' ? `<button onclick="cycleBluffTip()" class="flex-1 py-2 rounded-xl bg-white/10 text-xs font-bold text-amber-200">🎲 換條吹水靈感</button>` : ''}
+                  <button onclick="toggleParticipantSecret(false)" class="flex-1 py-2 rounded-xl bg-slate-950/70 text-xs font-bold text-slate-200 border border-white/15">🙈 遮返住防偷窺</button>
+                </div>
+              </div>
+            ` : `
+              <div class="p-6 text-center text-slate-400 text-sm font-bold">正在同步私密身份卡...</div>
+            `}
+          </div>
+        `;
+        return;
+      }
+
+      if (pub.phase === 'speaking') {
+        const curSpeakerId = r.speakers[r.speakerIdx];
+        const curSpeaker = pub.players.find(p => p.id === curSpeakerId);
+        const amISpeaking = curSpeakerId === roleState.playerId;
+
+        wrap.innerHTML = `
+          <div class="glass rounded-3xl p-5 space-y-4">
+            <div class="flex items-center justify-between text-xs font-black">
+              <span class="text-pink-300">🎙️ 第 ${pub.roundNum} 局發言中</span>
+              <span id="pTimerText" class="font-mono text-base ${r.timerLeft <= 5 ? 'text-rose-400' : 'text-amber-300'}">${r.timerLeft > 0 ? `${r.timerLeft}s` : ''}</span>
+            </div>
+
+            <div class="p-3 rounded-2xl bg-slate-950/75 border border-white/10 text-center">
+              <div class="text-lg font-black text-amber-300">${esc(r.term)}</div>
+            </div>
+
+            ${roleState.shutUpBannerText ? `
+              <div class="p-4 rounded-2xl bg-rose-600/30 border-2 border-rose-500 text-center font-black text-sm text-rose-100">
+                ${esc(roleState.shutUpBannerText)}
+              </div>
+            ` : ''}
+
+            <div class="p-4 rounded-2xl ${amISpeaking ? 'bg-amber-400/20 border-2 border-amber-400' : 'bg-slate-900/80 border border-white/10'} text-center">
+              <div class="text-xs font-bold ${amISpeaking ? 'text-amber-300' : 'text-slate-400'}">${amISpeaking ? '🔥 輪到你發言！用力吹！' : '正在發言'}</div>
+              <div class="text-2xl font-black text-white mt-1">${esc(curSpeaker?.avatar)} ${esc(curSpeaker?.name)}</div>
+            </div>
+
+            ${isJudge ? `
+              <!-- Judge's GIANT RED SHUT UP BUTTON -->
+              <button onclick="sendJudgeShutUp()" ${r.shutUpLeft <= 0 ? 'disabled' : ''} class="w-full py-5 rounded-3xl font-black text-2xl shadow-2xl transition ${r.shutUpLeft > 0 ? 'bg-gradient-to-r from-rose-600 via-red-600 to-pink-600 text-white neon-pink-glow active:scale-95' : 'bg-slate-800 text-slate-500'}">
+                ✋ 收皮啦！（剩 ${r.shutUpLeft >= 99 ? '∞' : r.shutUpLeft} 張）
+              </button>
+              <p class="text-center text-[11px] text-slate-400">覺得佢吹得太離譜？一撳即刻在大螢幕爆印章打斷佢！</p>
+            ` : `
+              <!-- Quick Peek Own Role Toggle -->
+              ${roleState.secret ? `
+                <button onclick="toggleParticipantSecret(!roleState.secretVisible)" class="w-full py-2.5 rounded-xl bg-slate-800 border border-white/10 text-xs font-bold text-slate-200">
+                  ${roleState.secretVisible ? '🙈 隱藏自己身份／答案' : '👀 偷偷睇返自己身份／答案'}
+                </button>
+                <div id="pSecretContent" class="${roleState.secretVisible ? '' : 'hidden-el'} rounded-2xl p-4 bg-slate-950/90 border border-amber-400/40">
+                  ${renderSecretCardInner(roleState.secret)}
+                </div>
+              ` : ''}
+
+              <!-- Audience Danmaku Reactions -->
+              <div class="space-y-2 pt-1">
+                <div class="text-xs font-bold text-slate-400 text-center">💬 發射現場起哄彈幕到大螢幕</div>
+                <div class="grid grid-cols-2 gap-2">
+                  ${REACTION_PACK.map(rx => `
+                    <button onclick="sendParticipantReaction('${rx.id}')" class="py-2.5 px-3 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-white/10 text-xs font-extrabold text-white active:scale-95 transition">${rx.text}</button>
+                  `).join('')}
+                </div>
+              </div>
+            `}
+          </div>
+        `;
+        return;
+      }
+
+      if (pub.phase === 'judging') {
+        const candidates = r.speakers.map(id => pub.players.find(p => p.id === id)).filter(Boolean);
+        wrap.innerHTML = `
+          <div class="glass rounded-3xl p-5 space-y-4">
+            <div class="text-center">
+              <div class="text-xs font-black text-cyan-300">⚖️ 諗樣審判時刻</div>
+              <h2 class="text-xl font-black text-white mt-1">
+                ${isJudge ? '請揀出你認為真正嘅「老實人」！' : '等候諗樣作出最終判定…'}
+              </h2>
+              <div class="text-xs text-amber-300 font-bold mt-1">${esc(r.term)}</div>
+            </div>
+
+            ${isJudge ? `
+              <div class="grid grid-cols-2 gap-2.5">
+                ${candidates.map(c => {
+                  const sel = roleState.judgeSelectedId === c.id;
+                  return `
+                    <button onclick="selectJudgeCandidate('${esc(c.id)}')" class="p-4 rounded-2xl border-2 text-center transition ${sel ? 'bg-amber-400/25 border-amber-400 scale-[1.02]' : 'bg-slate-900/80 border-white/10'}">
+                      <div class="text-4xl mb-1">${esc(c.avatar)}</div>
+                      <div class="font-black text-sm text-white">${esc(c.name)}</div>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+              <button onclick="confirmJudgeCandidate()" ${roleState.judgeSelectedId ? '' : 'disabled'} class="w-full py-4 rounded-2xl font-black text-lg transition ${roleState.judgeSelectedId ? 'bg-gradient-to-r from-amber-400 to-pink-500 text-slate-950 shadow-xl' : 'bg-slate-800 text-slate-500'}">
+                🔥 鎖定選擇，即刻開估！
+              </button>
+            ` : `
+              <div class="space-y-2">
+                <div class="text-xs text-slate-400 text-center font-bold">🥜 食花生競猜：你覺得諗樣會揀邊個？</div>
+                <div class="grid grid-cols-2 gap-2">
+                  ${candidates.map(c => `
+                    <button onclick="sendAudienceGuess('${esc(c.id)}')" class="p-3 rounded-2xl border text-center transition ${roleState.audiencePickId === c.id ? 'bg-cyan-500/25 border-cyan-400' : 'bg-slate-900/75 border-white/10'}">
+                      <div class="text-2xl">${esc(c.avatar)}</div>
+                      <div class="text-xs font-bold text-white mt-1">${esc(c.name)}</div>
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+            `}
+          </div>
+        `;
+        return;
+      }
+
+      if (pub.phase === 'reveal') {
+        const myDelta = (r.roundDelta && r.roundDelta[roleState.playerId]) || 0;
+        const realP = pub.players.find(p => p.id === r.realPlayerId);
+        const isRealWin = r.outcome === 'real_win';
+
+        wrap.innerHTML = `
+          <div class="glass rounded-3xl p-5 space-y-4">
+            <div class="rounded-2xl p-4 text-center border ${isRealWin ? 'bg-emerald-950/70 border-emerald-400/60' : 'bg-pink-950/70 border-pink-500/60'}">
+              <div class="text-3xl mb-1">${isRealWin ? '🎉' : '😈'}</div>
+              <div class="font-black text-lg ${isRealWin ? 'text-emerald-300' : 'text-amber-300'}">
+                ${isRealWin ? '諗樣成功捉到老實人！' : '9upper 成功呃到諗樣！'}
+              </div>
+              <div class="text-xs text-slate-200 mt-1">
+                本局老實人係：<strong>${esc(realP?.avatar)} ${esc(realP?.name)}</strong>
+              </div>
+              <div class="mt-2 inline-block px-3 py-1 rounded-full ${myDelta > 0 ? 'bg-amber-400 text-slate-950' : 'bg-slate-900 text-slate-400'} font-black text-xs">
+                你今局獲得：${myDelta > 0 ? `+${myDelta} 分` : '0 分'}
+              </div>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-slate-950/80 border border-amber-400/35 space-y-1.5">
+              <div class="text-[11px] font-black text-amber-300">💡 官方真相：${esc(r.term)}</div>
+              <div class="text-xs sm:text-sm text-slate-200 leading-relaxed">${esc(r.realAnswer)}</div>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="text-xs font-bold text-slate-400">📊 最新積分榜</div>
+              ${[...pub.players].sort((a, b) => b.score - a.score).slice(0, 6).map((p, i) => `
+                <div class="flex items-center justify-between px-3 py-2 rounded-xl ${p.id === roleState.playerId ? 'bg-amber-400/20 border border-amber-400/50' : 'bg-slate-900/70'} text-xs font-bold">
+                  <span>#${i + 1} ${esc(p.avatar)} ${esc(p.name)}</span>
+                  <span class="text-amber-300 font-black">${p.score} 分</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (pub.phase === 'podium') {
+        const sorted = [...pub.players].sort((a, b) => b.score - a.score);
+        const myRank = sorted.findIndex(p => p.id === roleState.playerId) + 1;
+        wrap.innerHTML = `
+          <div class="glass rounded-3xl p-6 text-center space-y-4 neon-gold-glow">
+            <div class="text-5xl">🏆</div>
+            <h2 class="text-2xl font-black text-amber-300">遊戲結束！</h2>
+            <div class="text-base font-bold text-white">你排第 <span class="text-amber-300 text-2xl font-black">#${myRank || '-'}</span> 名（${me?.score || 0} 分）</div>
+            <div class="space-y-2 text-left">
+              ${(pub.awards || []).map(a => `
+                <div class="p-3 rounded-2xl bg-slate-900/80 border border-white/10 flex items-center gap-2.5 text-xs">
+                  <span class="text-2xl">${a.icon}</span>
+                  <div>
+                    <div class="font-black text-amber-300">${esc(a.title)} · ${esc(a.playerName)}</div>
+                    <div class="text-slate-400">${esc(a.desc)}</div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    // =========================================================================
+    // 14. STRICT ROLE ROUTING BOOTSTRAP
+    // =========================================================================
+    function bootstrap() {
+      loadCustomDeck();
+      updateHeaderDeckCount();
+
+      const hash = window.location.hash || '';
+      const joinMatch = hash.match(/^#join(?:=(\d{6})(?:-(\d+))?)?$/i);
+
+      if (joinMatch) {
+        // STRICT PARTICIPANT TERMINAL — zero access to Admin controls or answers
+        state.isParticipant = true;
+        roleState.pin = joinMatch[1] || '';
+        const bIdx = joinMatch[2] !== undefined ? Number(joinMatch[2]) : 0;
+        roleState.brokerIdx = (bIdx >= 0 && bIdx < MQTT_BROKERS.length) ? bIdx : 0;
+        initParticipantUI();
+      } else {
+        // ADMIN HOST DASHBOARD
+        state.isParticipant = false;
+        document.getElementById('adminShell').classList.remove('hidden-el');
+        const savedPin = safeStorageGet(STORAGE_HOST_PIN);
+        state.pin = (savedPin && /^\d{6}$/.test(savedPin)) ? savedPin : generatePin();
+        safeStorageSet(STORAGE_HOST_PIN, state.pin);
+
+        updateModeHeaderUI();
+        renderAdminRoster();
+        renderAdminStage();
+        connectHostMqtt(0);
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', bootstrap);
+  })();
+  </script>
+</body>
+</html>
