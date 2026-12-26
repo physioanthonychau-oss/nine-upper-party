@@ -489,6 +489,12 @@
             <option value="nature">🧬 自然與醫學</option>
             <option value="hist">🏛️ 歷史與法制</option>
             <option value="tech">⚙️ 科技與設計</option>
+            <option value="food">🍽️ 飲食與烹飪</option>
+            <option value="sport">⚽ 運動與博弈</option>
+            <option value="art">🎨 藝術音樂影視</option>
+            <option value="space">🌌 天文地理氣象</option>
+            <option value="arch">🏙️ 建築城市交通</option>
+            <option value="math">🔢 數學邏輯哲學</option>
           </select>
           <select id="cqDiff" class="px-2.5 py-2 rounded-xl bg-slate-950 border border-white/15 text-xs font-bold text-amber-300">
             <option value="1">難度 ★☆☆ (1/3)</option>
@@ -538,7 +544,7 @@
           <div class="font-black text-cyan-300 mb-1">1. 三大身份（每局自動輪換）</div>
           <ul class="list-disc pl-5 space-y-1 text-xs sm:text-sm">
             <li><strong class="text-cyan-300">🤔 諗樣（1人）</strong>：負責聽晒所有人解釋，揪出真正講真話嘅老實人！</li>
-            <li><strong class="text-amber-300">😇 老實人（1人）</strong>：唯一喺手機睇到正確答案嘅人！要喺 9 秒內記低重點，自然咁講出真相。</li>
+            <li><strong class="text-amber-300">😇 老實人（1人，每回合隨機抽出）</strong>：唯一喺手機睇到卡背真相嘅人！預設有 15 秒睇卡背記低重點，自然咁講出真相。</li>
             <li><strong class="text-pink-400">😈 9upper（其餘所有人）</strong>：完全冇答案！靠演技同口才一本正經地亂吹，呃到諗樣揀你你就贏大獎！</li>
           </ul>
         </div>
@@ -604,6 +610,12 @@
       nature: { label: '🧬 自然與醫學', short: '自然醫學' },
       hist: { label: '🏛️ 歷史與法制', short: '歷史法制' },
       tech: { label: '⚙️ 科技與設計', short: '科技設計' },
+      food: { label: '🍽️ 飲食與烹飪', short: '飲食烹飪' },
+      sport: { label: '⚽ 運動與博弈', short: '運動博弈' },
+      art: { label: '🎨 藝術音樂影視', short: '藝術影視' },
+      space: { label: '🌌 天文地理氣象', short: '天文氣象' },
+      arch: { label: '🏙️ 建築城市交通', short: '建築交通' },
+      math: { label: '🔢 數學邏輯哲學', short: '數學哲學' },
       custom: { label: '✨ 自訂題庫', short: '自訂題目' }
     };
 
@@ -1125,6 +1137,498 @@
         shortAnswer: '一間公司設計出嚟嘅軟件或系統架構，最終結構必然會變成「同呢間公司內部部門點樣分家同溝通」一模一樣！',
         fullAnswer: '1967 年由程式員梅爾文・康威提出，最經典笑話係：「如果你搵 4 個互唔溝通嘅團隊去寫一個編譯器，最後你就會得到一個 4 階段嘅編譯器！」換句話講，產品結構往往就係公司組織架構圖嘅倒影。',
         hints: ['系統架構會反映公司部門結構', '4個團隊分工就會整出4模組產品', '1967年軟件與組織管理名言']
+      },
+
+      // --- 🍽️ 飲食與烹飪 (10) ---
+      {
+        id: 'fo01', cat: 'food', difficulty: 2,
+        term: '天使分享', subtitle: "Angel's Share",
+        directions: ['釀酒陳年', '宗教捐獻', '股市分紅'],
+        shortAnswer: '威士忌或白蘭地喺橡木桶長年陳釀過程中，透過木桶微小氣孔自然蒸發消失喺空氣入面嘅嗰部分酒液。',
+        fullAnswer: '蘇格蘭釀酒師將每年由橡木桶蒸發掉約 2% 嘅珍貴酒液浪漫咁稱為「奉獻俾天使飲嘅份額」！喺較炎熱乾燥嘅地區蒸發仲快，陳釀幾十年後隨時少咗超過一半酒，亦係年份越高威士忌越貴嘅原因之一。',
+        hints: ['橡木桶陳釀時自然蒸發掉嘅酒', '釀酒師浪漫比喻俾天使飲咗', '年份越長蒸發越多所以越貴']
+      },
+      {
+        id: 'fo02', cat: 'food', difficulty: 2,
+        term: '魔鬼份額', subtitle: "Devil's Cut",
+        directions: ['威士忌釀造', '電影剪輯', '中世紀稅制'],
+        shortAnswer: '同「天使分享」相反，係指烈酒陳釀期間滲入並吸實喺橡木桶木紋入面、倒完酒都倒唔出嚟嘅剩餘酒液。',
+        fullAnswer: '橡木桶清空後，其實木板深處仲吸飽咗唔少風味極濃郁嘅陳年威士忌！釀酒廠戲稱被木頭吞咗嘅係「魔鬼份額」，部分酒廠甚至會用特別技術將滲入木紋入面嘅酒重新提取出嚟調配成濃郁特別版。',
+        hints: ['吸實喺橡木桶木頭入面嘅酒', '與蒸發走嘅「天使分享」相對', '風味極濃郁，有酒廠會再提取']
+      },
+      {
+        id: 'fo03', cat: 'food', difficulty: 2,
+        term: '法國悖論', subtitle: 'French Paradox',
+        directions: ['飲食營養', '外交條約', '數學邏輯'],
+        shortAnswer: '流行病學上嘅奇異觀察：法國人日常飲食充滿高飽和脂肪（牛油、芝士、鵝肝），但心血管疾病發病率卻遠低於歐美鄰國。',
+        fullAnswer: '1980 年代營養學家發現呢個反直覺現象後引發熱議！學界提出多種推測，包括適量飲紅酒含白藜蘆醇、法國人進食份量較細、少食超加工零食，以及慢食少壓力嘅飲食習慣，至今仍係營養學經典課題。',
+        hints: ['食大量牛油芝士但心臟病率低', '1980年代流行病學反直覺觀察', '推測關紅酒、少加工及慢食習慣事']
+      },
+      {
+        id: 'fo04', cat: 'food', difficulty: 1,
+        term: '梅納反應', subtitle: 'Maillard Reaction',
+        directions: ['烹飪化學', '冶金鑄造', '免疫過敏'],
+        shortAnswer: '食物中嘅胺基酸同還原糖喺高溫加熱下產生嘅化學反應，令煎牛扒、烤麵包同炒咖啡豆變金啡色兼散發誘人焦香！',
+        fullAnswer: '1912 年由法國化學家梅納發現。只要溫度去到約攝氏 140 至 165 度，肉類表面、薯條同麵包皮就會產生數百種全新香氣分子，令食物色澤金黃惹味；但佢同純糖加熱嘅「焦糖化」唔同，必須同時有蛋白質參與！',
+        hints: ['蛋白質＋糖高溫變金啡色散發焦香', '煎牛扒、烤麵包、烘咖啡豆都有', '1912年由法國化學家發現']
+      },
+      {
+        id: 'fo05', cat: 'food', difficulty: 3,
+        term: '澱粉回生', subtitle: 'Starch Retrogradation',
+        directions: ['烘焙科學', '農業輪作', '地質沉積'],
+        shortAnswer: '煮熟軟綿綿嘅白飯或新鮮麵包擺耐咗（特別係擺入雪櫃）之後，澱粉分子重新結晶變硬變乾、失去煙韌口感嘅現象。',
+        fullAnswer: '好多人以為隔夜麵包擺雪櫃變硬係因為「吹乾咗水分」，其實最大元兇係澱粉喺攝氏 2 至 4 度最容易重新排列結晶！相反，直接擺入零下 18 度急凍格或者重新加熱翻蒸，反而可以減慢或逆轉變硬！',
+        hints: ['白飯麵包放凍後變硬唔止因缺水', '澱粉分子喺冷藏溫度重新結晶', '直接急凍比放普通雪櫃更保鮮']
+      },
+      {
+        id: 'fo06', cat: 'food', difficulty: 2,
+        term: '風土條件', subtitle: 'Terroir',
+        directions: ['葡萄與農產', '建築地基', '氣象風向'],
+        shortAnswer: '源自法國釀酒界嘅概念，指一個產區獨特嘅土壤礦物、日照、微氣候、海拔同傳統農法如何共同塑造出食物或美酒無法複製嘅風味。',
+        fullAnswer: '就算用完全相同品種嘅葡萄、咖啡豆或茶樹，種喺兩個唔同山坡，出產嘅香氣同酸度都可以天差地別！品酒師同精品咖啡界用「風土」形容大自然地理環境留喺入口那一刻嘅「地方指紋」。',
+        hints: ['源自法國葡萄酒界嘅產地風味概念', '土壤＋微氣候＋日照共同影響味道', '同一品種種唔同地方味道都唔同']
+      },
+      {
+        id: 'fo07', cat: 'food', difficulty: 2,
+        term: '波爾多染紅實驗', subtitle: 'Bordeaux Dye Test',
+        directions: ['感官與品酒', '織物印染', '水質檢測'],
+        shortAnswer: '一場震驚品酒界嘅經典實驗：研究員將白酒加入無色無味嘅紅色食用色素扮成紅酒，結果五十幾位專業品酒學生全部用「紅酒風味詞」去形容佢！',
+        fullAnswer: '2001 年法國波爾多大學實驗證明視覺會嚴重「騎劫」味覺同嗅覺！當同一枝白酒染成紅寶石色，受試者竟然紛紛品嚐出「黑莓、木桶、單寧」等典型紅酒香味，完全冇人發現佢其實係白酒。',
+        hints: ['將白酒染成紅色測試品酒師', '受試者竟飲出黑莓單寧等紅酒味', '證明視覺顏色會大幅左右味覺']
+      },
+      {
+        id: 'fo08', cat: 'food', difficulty: 1,
+        term: '史高維爾指標', subtitle: 'Scoville Scale',
+        directions: ['辣度測量', '地震震級', '望遠鏡解析'],
+        shortAnswer: '全球用嚟衡量辣椒同辣醬有幾辣嘅單位系統，最早係靠「要溝幾多倍糖水先沖淡到飲唔出辣味」嚟評分！',
+        fullAnswer: '1912 年美國藥劑師史高維爾發明：將辣椒萃取物不斷加糖水稀釋，搵試飲員試到完全唔覺辣為止。普通青椒係 0 度，Tabasco 約數千度，而世界級魔鬼椒同卡羅萊納死神辣椒可高達超過二百萬度！',
+        hints: ['量度辣椒辣度嘅國際單位', '最早靠稀釋幾多倍糖水至唔辣評分', '青椒0度、死神椒逾二百萬度']
+      },
+      {
+        id: 'fo09', cat: 'food', difficulty: 2,
+        term: '盲烤派皮', subtitle: 'Blind Baking',
+        directions: ['西點烘焙', '眼科復健', '陶瓷窯燒'],
+        shortAnswer: '整撻或批嗰陣，唔放任何餡料、淨係先將空嘅批皮（通常會壓住烘焙重石或豆）放入焗爐預先烤熟嘅技巧。',
+        fullAnswer: '如果整檸檬撻、蛋撻或生果批時直接將濕潤餡料倒落生麵皮一齊焗，個批底會吸水變到又淋又唔熟！先用烘焙紙包住重石壓住「盲烤」，既可以令批皮酥脆唔鼓起，又防止入餡後滲水塌晒。',
+        hints: ['未放餡料前先單獨預烤空批皮', '通常壓住重石或豆防餅皮脹起', '防止濕潤餡料整淋批底']
+      },
+      {
+        id: 'fo10', cat: 'food', difficulty: 3,
+        term: '康普茶母菌', subtitle: 'SCOBY',
+        directions: ['飲料發酵', '深海浮游生物', '太空材料'],
+        shortAnswer: '英文縮寫指「細菌與酵母共生菌落」，外觀似一塊半透明滑溜溜嘅厚海蜇皮，專門放喺甜茶入面發酵整出帶氣泡嘅酸甜康普茶！',
+        fullAnswer: 'SCOBY 係 Symbiotic Culture of Bacteria and Yeast 嘅縮寫。呢塊睇落似外星生物嘅凝膠體會食掉茶入面嘅糖分，轉化成有機酸、微量酒精同天然氣泡，而且每釀完一輪仲會自己生多一層「BB 菌膜」分俾朋友！',
+        hints: ['細菌與酵母共生菌落英文縮寫', '外型似透明海蜇皮放喺甜茶發酵', '釀製氣泡康普茶嘅核心菌膜']
+      },
+
+      // --- ⚽ 運動與博弈 (10) ---
+      {
+        id: 'sp01', cat: 'sport', difficulty: 2,
+        term: '馬格努斯效應', subtitle: 'Magnus Effect',
+        directions: ['球類物理', '北歐神話', '磁場干擾'],
+        shortAnswer: '高速旋轉嘅球喺空氣中飛行時，兩邊氣流速度唔同產生氣壓差，令個波喺半空劃出誇張弧線轉彎（即係足球「香蕉波」同乒乓球弧圈球原理）！',
+        fullAnswer: '1852 年由德國物理學家馬格努斯描述：球體旋轉會拖動周圍空氣，一邊順風流速快氣壓低、另一邊逆風氣壓高，形成橫向推力將球推彎。唔止足球、棒球曲球同網球上旋球靠佢，連現代環保貨船都有用旋轉圓筒帆借風航行！',
+        hints: ['旋轉球體因氣壓差喺半空轉彎', '足球香蕉波、棒球曲球核心原理', '1852年由德國物理學家描述']
+      },
+      {
+        id: 'sp02', cat: 'sport', difficulty: 1,
+        term: '撞牆期', subtitle: 'Hitting the Wall',
+        directions: ['耐力運動', '室內攀石', '建築老化'],
+        shortAnswer: '跑馬拉松或長途單車去到後段（通常約 30 公里後），肌肉同肝臟儲存嘅肝醣突然耗盡，跑手瞬間雙腳沉重似撞落磚牆一樣行唔郁！',
+        fullAnswer: '人體碳水化合物肝醣儲備大約只夠高強度跑兩小時左右。一旦耗盡，身體被迫轉用分解較慢嘅脂肪供能，腦部同肌肉能量急跌，跑手會極度疲倦甚至想棄賽，所以跑手沿途必須補充電解質同能量啫喱。',
+        hints: ['馬拉松約30公里後常見體力斷崖', '體內肝醣耗盡、轉燒脂肪供能變慢', '雙腳沉重好似突然撞埋幅牆']
+      },
+      {
+        id: 'sp03', cat: 'sport', difficulty: 1,
+        term: '黑馬', subtitle: 'Dark Horse',
+        directions: ['賽馬與競技', '夜行動物', '古典油畫'],
+        shortAnswer: '原本指賽馬場上一匹背景神秘、賽前完全唔被睇好但最後爆冷衝線奪冠嘅馬，後來泛指任何比賽或選舉中出人意表勝出嘅冷門參賽者。',
+        fullAnswer: '呢個詞最早出現於 1831 年英國小說《年輕公爵》一場賽馬描寫：喺大家都押注熱門名駒時，一匹名不見經傳、賽前被刻意低調隱藏實力嘅「黑馬」突然殺出重圍贏得冠軍，從此成為全球通用競技術語。',
+        hints: ['源自19世紀英國賽馬爆冷奪冠', '指賽前無人睇好但意外殺出嘅強者', '現廣泛用於體育、選秀及選舉']
+      },
+      {
+        id: 'sp04', cat: 'sport', difficulty: 2,
+        term: '帕年卡十二碼', subtitle: 'Panenka Penalty',
+        directions: ['足球戰術', '捷克甜點', '舞蹈步法'],
+        shortAnswer: '射足球十二碼時唔大力抽射角落，反而假裝起腳再輕輕挑射一記慢速「勺子吊射」入龍門正中，趁龍門撲向兩邊嗰陣優雅破網！',
+        fullAnswer: '以捷克斯洛伐克球員安東寧・帕年卡命名：佢喺 1976 年歐國盃決賽互射十二碼決勝一球，竟然夠膽用呢招慢悠悠挑射中路戲耍西德門神奪冠！但呢招風險極高，萬一龍門企定唔郁就會即場變笑柄。',
+        hints: ['射十二碼輕輕挑射龍門正中（勺子球）', '1976年歐國盃決賽捷克球星一戰成名', '趁門將撲向左右角時優雅入波']
+      },
+      {
+        id: 'sp05', cat: 'sport', difficulty: 2,
+        term: '兔子配速員', subtitle: 'Pacemaker / Rabbit',
+        directions: ['長跑賽事', '賽狗訓練', '心臟儀器'],
+        shortAnswer: '大型馬拉松或中長跑比賽入面，大會專門請嚟以極穩定速度領跑、幫選手控制節奏甚至破世界紀錄嘅專業「領跑員」，通常跑完一半就會主動退賽。',
+        fullAnswer: '之所以叫「兔子」（Rabbit），係借用賽狗比賽入面喺前面引導獵犬狂追嘅機械假兔！專業配速員會幫主力選手擋風兼確保頭段唔會跑得太慢或太快，普通馬拉松亦有背住氣球嘅配速員帶跑手準時完賽。',
+        hints: ['長跑賽穩定領跑控制節奏嘅領跑員', '幫主力破紀錄擋風，常中途退賽', '名稱借用賽狗場領跑機械假兔']
+      },
+      {
+        id: 'sp06', cat: 'sport', difficulty: 2,
+        term: '火雞三連中', subtitle: 'Turkey in Bowling',
+        directions: ['保齡球術語', '感恩節習俗', '飛鏢規則'],
+        shortAnswer: '喺保齡球比賽入面，一位球手連續三格打出全中（Strike）時，計分牌就會顯示一隻「火雞」（Turkey）慶祝！',
+        fullAnswer: '典故追溯至 19 世紀末美國感恩節保齡球比賽：因為以前木製球道凹凸不平，要連續三格全中難如登天，球館老闆為咗炒熱氣氛，宣布邊個做到三連全中就即場送一隻真正嘅大火雞返去加餸，叫法一直流傳至今！',
+        hints: ['保齡球連續三格全中（Strike）稱號', '源自19世紀美國感恩節賽事獎品', '做到三連全中曾真係送一隻火雞']
+      },
+      {
+        id: 'sp07', cat: 'sport', difficulty: 3,
+        term: '楚格茨旺', subtitle: 'Zugzwang',
+        directions: ['西洋棋戰術', '德國鐵路', '交響樂節拍'],
+        shortAnswer: '源自德文「被迫行棋」，指棋局中輪到某一方行棋時陷入絕境——如果可以「跳過唔行」本來無事，但規則逼你必須行一步，點行都只會令局面變差甚至即輸！',
+        fullAnswer: '常見於西洋棋殘局：雙方棋子互相牽制，原本企喺度仲守得住，但一旦輪到你移動任何一隻棋就會露出致命破綻！呢個詞後來亦被博弈論同商業談判借用，形容「做乜都錯、但又唔可以唔出手」嘅兩難困局。',
+        hints: ['德文意指「被迫走棋」嘅棋局困局', '如果可以跳過唔郁本來守得住', '規則逼你郁一步反而必輸無疑']
+      },
+      {
+        id: 'sp08', cat: 'sport', difficulty: 2,
+        term: '蒙地霍爾問題', subtitle: 'Monty Hall Problem',
+        directions: ['機率博弈', '劇院聲學', '城市交通'],
+        shortAnswer: '著名反直覺機率遊戲題：三道門後面一隻車兩隻羊，你揀完一道門後主持幫你打開另一道有羊嘅門，問你「轉唔轉門」——數學證明轉門贏車機率竟然暴升到三分之二！',
+        fullAnswer: '源自美國經典電視遊戲節目《Let\'s Make a Deal》主持名。當年雜誌專欄公布答案係「轉門勝率 2/3、唔轉得 1/3」時，竟然收到超過一萬封讀者甚至數學博士寄信鬧佢計錯數，最後靠電腦模擬先令全球心服口服！',
+        hints: ['三道門揀跑車定山羊嘅經典機率題', '主持開走一道羊門後「轉門」勝率2/3', '曾令大批數學博士都中伏計錯']
+      },
+      {
+        id: 'sp09', cat: 'sport', difficulty: 2,
+        term: '海爾瑪麗長傳', subtitle: 'Hail Mary Pass',
+        directions: ['美式足球', '宗教儀式', '郵政急件'],
+        shortAnswer: '美式足球比賽最後幾秒落後時，四分衛孤注一擲將個波奮力長傳去對面達陣區人堆入面，純粹靠祈禱求奇蹟接波反勝嘅絕望搏殺戰術！',
+        fullAnswer: '1975 年達拉斯牛仔隊四分衛喺最後廿幾秒掟出 50 碼超長傳奇蹟反勝，賽後受訪話「我合埋眼唸咗句聖母經（Hail Mary）就掟出去」，令呢個詞爆紅全球，而家亦常比喻商業或人生中最後關頭孤注一擲嘅絕地反擊。',
+        hints: ['美式足球完場前最後一擊超長傳', '成功率極低全靠奇蹟接波反勝', '名稱源自四分衛受訪笑言靠祈禱']
+      },
+      {
+        id: 'sp10', cat: 'sport', difficulty: 1,
+        term: '破發局', subtitle: 'Break of Serve',
+        directions: ['網球規則', '股票熔斷', '航海氣象'],
+        shortAnswer: '喺網球比賽入面，接發球嘅一方竟然擊敗擁有主動權嘅發球方贏得嗰一局，係扭轉整場比賽氣勢嘅關鍵得分！',
+        fullAnswer: '因為職業網球手發球時速可達二百公里，發球方通常有極大主場優勢「保發」；一旦被對手成功「破發」，就等於搶走咗對手嘅主動權，喺五盤三勝制入面往往一次破發就足以決定整盤勝負。',
+        hints: ['網球接發球一方贏下對手發球局', '發球方本有大優勢所以破發極關鍵', '英文叫 Break of Serve']
+      },
+
+      // --- 🎨 藝術、音樂與影視 (10) ---
+      {
+        id: 'ar01', cat: 'art', difficulty: 1,
+        term: '耳蟲效應', subtitle: 'Earworm',
+        directions: ['音樂心理', '農田害蟲', '耳道感染'],
+        shortAnswer: '一段極具洗腦力嘅副歌或廣告旋律喺你腦入面無限循環播極都停唔到，想趕走佢都趕唔走嘅非自主音樂記憶！',
+        fullAnswer: '名稱直譯自德文「Ohrwurm」（耳朵裡的小蟲）。心理學研究發現超過九成人每週至少中招一次，尤其節奏明快、旋律重複性高嘅洗腦歌最易入腦；有趣嘅係，有人發現「嚼香口膠」或專心做計數題竟然有助中斷洗腦循環！',
+        hints: ['洗腦歌旋律喺腦內無限循環停唔到', '名稱直譯自德文「耳朵裡的小蟲」', '嚼香口膠或計數有助打斷循環']
+      },
+      {
+        id: 'ar02', cat: 'art', difficulty: 1,
+        term: '第四面牆', subtitle: 'Fourth Wall',
+        directions: ['戲劇與電影', '防音隔間', '監獄建築'],
+        shortAnswer: '舞台劇或電影入面分隔虛構劇情世界同現場觀眾之間嗰幅「隱形牆」；當角色突然望住鏡頭同觀眾講嘢吐槽，就叫做「打破第四面牆」！',
+        fullAnswer: '傳統舞台佈景有左、右、後三面實體牆，前面面向觀眾嗰邊就係想像中嘅第四面牆。由莎士比亞獨白到《死侍》（Deadpool）成日轉頭望鏡頭串爆編劇同觀眾，打破第四面牆總能製造超強互動喜劇效果。',
+        hints: ['分隔故事世界與觀眾嘅隱形界線', '角色突然望鏡頭同觀眾對話即「打破」', '著名例子：《死侍》對鏡頭吐槽']
+      },
+      {
+        id: 'ar03', cat: 'art', difficulty: 2,
+        term: '擬音師', subtitle: 'Foley Artist',
+        directions: ['電影音效', '口技表演', '樂器調音'],
+        shortAnswer: '電影後期製作室入面專門用各種意想不到嘅日常道具（例如掰斷西芹扮斷骨、敲椰殼扮馬蹄聲）同步錄製逼真環境音效嘅幕後職人！',
+        fullAnswer: '以早期荷里活音效先驅傑克・福利（Jack Foley）命名。拍片現場收音往往太雜或者唔夠震撼，擬音師會望住剪好嘅畫面，喺錄音室踩粟米澱粉扮行雪地、拍打濕皮褸扮雀仔拍翼，幾乎所有動作片嘅打鬥聲都係佢哋配出嚟！',
+        hints: ['電影後期用日常道具模擬逼真音效', '例：掰西芹扮斷骨、踩生粉扮行雪地', '以荷里活音效先驅 Jack Foley 命名']
+      },
+      {
+        id: 'ar04', cat: 'art', difficulty: 1,
+        term: '黃金時刻', subtitle: 'Golden Hour',
+        directions: ['攝影光線', '急症搶救', '股票開市'],
+        shortAnswer: '攝影界最夢幻嘅天然打燈時段：每日日出後不久以及日落前最後一小時，太陽角度極低令光線柔和偏金黃，影人影景都自帶電影濾鏡！',
+        fullAnswer: '因為太陽貼近地平線時，陽光要穿過更厚嘅大氣層，藍光被大量散射，淨返溫暖柔和嘅紅橙金色光線，而且唔會喺人面造成生硬黑影，電影導演經常為咗搶拍呢短短幾十分鐘而全組凌晨四點開工！',
+        hints: ['日出後或日落前約一小時嘅攝影光線', '陽光斜射大氣散射出溫暖柔和金光', '唔易有生硬陰影，人像風景極靚']
+      },
+      {
+        id: 'ar05', cat: 'art', difficulty: 2,
+        term: '司湯達症候群', subtitle: 'Stendhal Syndrome',
+        directions: ['藝術鑑賞', '高山缺氧', '古典建築'],
+        shortAnswer: '當人喺短時間內面對太多極度壯麗、震撼心靈嘅藝術傑作或古蹟時，情緒太激動導致心跳加速、頭暈目眩甚至短暫暈倒嘅身心反應！',
+        fullAnswer: '以 19 世紀法國作家司湯達命名——佢當年參觀意大利佛羅倫斯聖十字聖殿時，被滿目文藝復興壁畫同大師陵墓震撼到腳軟心跳失控。佛羅倫斯當地醫院至今每年仍會接獲幾宗喺烏菲茲美術館睇畫睇到頭暈嘅遊客個案！',
+        hints: ['睇到太震撼嘅藝術名作感動到頭暈心跳', '以19世紀法國作家遊佛羅倫斯經歷命名', '當地美術館至今仍有遊客中招']
+      },
+      {
+        id: 'ar06', cat: 'art', difficulty: 2,
+        term: '威廉尖叫', subtitle: 'Wilhelm Scream',
+        directions: ['電影彩蛋', '歌劇高音', '驚嚇測試'],
+        shortAnswer: '一段 1951 年錄落嘅男聲慘叫音效，成為荷里活音效師之間嘅秘密致敬彩蛋，由《星球大戰》、《奪寶奇兵》到《魔戒》竟然重複用咗超過四百套大片！',
+        fullAnswer: '原本係 1951 年西部片一名士兵俾鱷魚咬嗰陣發出嘅慘叫，因為喺 1953 年另一套片中由角色「威廉」再次慘叫而得名。後來《星戰》音效師喺片庫翻出嚟當私人彩蛋放入去，從此荷里活影迷最鍾意喺戲院捉邊場戲又偷播佢！',
+        hints: ['1951年錄下嘅一段經典男聲慘叫音效', '被音效師當秘密彩蛋植入逾400套電影', '《星戰》《魔戒》《奪寶奇兵》都有']
+      },
+      {
+        id: 'ar07', cat: 'art', difficulty: 2,
+        term: '契訶夫之槍', subtitle: "Chekhov's Gun",
+        directions: ['編劇法則', '俄國火器史', '舞台道具'],
+        shortAnswer: '經典戲劇編劇原則：「如果故事第一幕話牆上掛住一支上了膛嘅槍，咁去到第二或第三幕呢支槍就一定要開火，否則就唔好浪費筆墨寫佢！」',
+        fullAnswer: '由俄國文豪契訶夫多次喺書信中提出，強調敘事精煉同伏筆回收——每個刻意特寫或反覆提及嘅道具與細節都應該有劇情意義，唔應該無端端拋個伏筆出嚟最後完全唔理令觀眾失望。',
+        hints: ['俄國文豪提出嘅經典伏筆編劇原則', '第一幕掛喺牆上嘅槍後面必須開火', '強調唔好浪費篇幅寫無用細節']
+      },
+      {
+        id: 'ar08', cat: 'art', difficulty: 2,
+        term: '失焦散景', subtitle: 'Bokeh',
+        directions: ['攝影光學', '日本花道', '水彩技法'],
+        shortAnswer: '源自日文「暈け（模糊）」，指相片主體對焦銳利清晰時，背景失焦區域化開形成一粒粒夢幻圓形或柔滑光斑嘅視覺美感。',
+        fullAnswer: '散景嘅質素取決於鏡頭光圈葉片形狀同光圈大小：大光圈定焦鏡可以將夜晚街燈化作奶油般柔滑嘅光點，令人物主體極度立體突出，而「Bokeh」亦成為少數直接由日文音譯進入全球攝影英文詞典嘅專有名詞。',
+        hints: ['日文「模糊」音譯嘅全球攝影術語', '主體清晰而背景燈光化作夢幻光斑', '由大光圈鏡頭光學特性產生']
+      },
+      {
+        id: 'ar09', cat: 'art', difficulty: 2,
+        term: '跳切鏡頭', subtitle: 'Jump Cut',
+        directions: ['電影剪接', '田徑規則', '時裝剪裁'],
+        shortAnswer: '剪片時故意剪走同一機位鏡頭中間一小段，令畫面人物突然「瞬移跳格」，打破流暢連貫感以營造急促、焦慮或網紅快節奏語氣！',
+        fullAnswer: '傳統荷里活原本視跳切為剪接大忌，但 1960 年法國新浪潮名作《斷了氣》大膽將佢當成藝術風格大獲好評；去到現代更成為 YouTuber 同短片界標配——剪走每句之間唞氣位，令節奏極度爽快！',
+        hints: ['同機位故意剪走中間令畫面突然跳格', '法國新浪潮電影《斷了氣》玩紅', '今日成為 YouTuber 剪走停頓嘅標配']
+      },
+      {
+        id: 'ar10', cat: 'art', difficulty: 2,
+        term: '負空間', subtitle: 'Negative Space',
+        directions: ['視覺設計', '深空天文', '聲學消噪'],
+        shortAnswer: '平面設計或繪畫中「冇畫嘢嘅空白背景區域」，高明設計師會巧妙利用呢啲留白輪廓暗藏第二個隱藏圖案（例如 FedEx 標誌字母之間隻隱形箭咀）！',
+        fullAnswer: '大家往往只留意實心主體（正空間），但負空間先係拉開視覺呼吸感同製造驚喜嘅秘密武器：好似經典嘅「魯賓花瓶（望落係花瓶又似兩個人面）」同埋台灣／日本極簡海報，都係玩弄負空間嘅神級示範。',
+        hints: ['畫面中主體周圍看似空白嘅留白區', '高手會用空白輪廓暗藏隱藏圖案', '經典例：FedEx 標誌入面個隱形箭咀']
+      },
+
+      // --- 🌌 天文、地理與氣象 (10) ---
+      {
+        id: 'sa01', cat: 'space', difficulty: 3,
+        term: '凱斯勒現象', subtitle: 'Kessler Syndrome',
+        directions: ['太空垃圾', '極光磁暴', '冰河消退'],
+        shortAnswer: '天文物理假設：一旦近地軌道太空垃圾密度高過臨界點，碎片互相高速碰撞就會引發骨牌連鎖反應，最後整條軌道鋪滿碎屑鎖死人類發射火箭！',
+        fullAnswer: '1978 年由 NASA 科學家唐納德・凱斯勒提出。軌道碎片飛行時速高達二萬八千公里，一粒油漆碎都足以撞穿衛星。如果發生連鎖雪崩碰撞，地球上空可能被碎片雲包圍幾十年甚至幾百年，令 GPS、通訊衛星同載人航太癱瘓。',
+        hints: ['太空垃圾互撞引發骨牌連鎖反應', '1978年由 NASA 科學家提出警告', '最壞情況會封鎖地球軌道無法發射火箭']
+      },
+      {
+        id: 'sa02', cat: 'space', difficulty: 3,
+        term: '拉格朗日點', subtitle: 'Lagrange Point',
+        directions: ['天體力學', '海底熱泉', '測量基準'],
+        shortAnswer: '兩個大型天體（例如太陽同地球）之間五個神奇嘅「太空泊車位」，引力同離心力啱啱好互相抵消，令太空望遠鏡幾乎唔使燒燃料就可以穩定停泊！',
+        fullAnswer: '18 世紀由數學家歐拉同拉格朗日計算出嚟。地球同太陽之間有 L1 至 L5 五個平衡點，史上最強嘅韋伯太空望遠鏡（JWST）就係長期泊喺距離地球 150 萬公里嘅 L2 點，既可以背向太陽遮光又唔會亂飄走！',
+        hints: ['雙天體引力與離心力抵消嘅5個平衡點', '堪稱宇宙入面最慳油嘅「太空泊車位」', '韋伯太空望遠鏡就係泊喺 L2 點']
+      },
+      {
+        id: 'sa03', cat: 'space', difficulty: 2,
+        term: '卡門線', subtitle: 'Kármán Line',
+        directions: ['太空邊界', '國際航線', '板塊斷層'],
+        shortAnswer: '國際航空界普遍公認「地球大氣層」同「外太空」之間嘅分界高度——距離海平面 100 公里，飛過呢條線先算真正上過太空！',
+        fullAnswer: '以匈牙利裔物理學家馮・卡門命名。佢計算出大約海拔 100 公里高度上空氣已經稀薄到傳統飛機機翼再點快都產生唔到足夠升力，飛行器必須要達到繞地球軌道速度先唔會跌落嚟，從此劃定航空同航太嘅國界。',
+        hints: ['海拔100公里嘅大氣層與太空分界線', '飛過呢個高度先獲國際公認入太空', '再高空氣太薄飛機翼已無法產生升力']
+      },
+      {
+        id: 'sa04', cat: 'space', difficulty: 2,
+        term: '潮汐鎖定', subtitle: 'Tidal Locking',
+        directions: ['行星自轉', '運河船閘', '海嘯預警'],
+        shortAnswer: '衛星自轉一圈同公轉一圈嘅時間完全同步，導致佢永遠只係用「同一塊面」對住母行星——呢個亦係點解我哋喺地球永遠見唔到月球背面！',
+        fullAnswer: '地球強大引力長期拉扯月球，好似無形煞車皮一樣慢慢減慢月球自轉，直到佢自轉同公轉週期都係約 27.3 日完全鎖死！宇宙中唔少貼近恆星嘅系外行星亦被潮汐鎖定，一面永遠係酷熱白晝，另一面永遠係冰封黑夜。',
+        hints: ['衛星自轉與公轉週期完全同步', '永遠只用同一面對住母行星', '月球背面永遠背向地球就係因為佢']
+      },
+      {
+        id: 'sa05', cat: 'space', difficulty: 2,
+        term: '馬緯度無風帶', subtitle: 'Horse Latitudes',
+        directions: ['海洋氣候', '古代驛道', '賽馬場地'],
+        shortAnswer: '南北緯約 30 度附近海域嘅副熱帶高壓區，長年極度悶熱而且經常完全冇風，以前帆船一駛入就會停喺海中心動彈不得幾個禮拜！',
+        fullAnswer: '點解叫「馬緯度」？最著名傳說係大航海時代西班牙運馬船去美洲途中喺呢個無風帶被困太耐，食水糧草耗盡，船員無奈只好將戰馬掟落海減重保命！雖然歷史學家仲有其他詞源講法，但呢個故事流傳最廣。',
+        hints: ['南北緯30度長年無風嘅高壓海域', '帆船時代駛入會被困海面動彈不得', '傳因缺水被逼將船上馬匹棄海得名']
+      },
+      {
+        id: 'sa06', cat: 'space', difficulty: 2,
+        term: '焚風效應', subtitle: 'Foehn Wind',
+        directions: ['山地氣象', '森林火災', '工業窯爐'],
+        shortAnswer: '潮濕空氣爬過高山迎風面落晒雨之後，變成乾爽氣流沿背風坡急速下沉壓縮升溫，令山下地區幾小時內氣溫突然暴升十幾度又極度乾燥！',
+        fullAnswer: '最早用以形容歐洲阿爾卑斯山脈嘅暖乾狂風（台灣東部台東、花蓮打風前亦常見）。焚風吹過時好似有人開咗巨型暖風機咁，唔止會令農作物瞬間脫水枯萎，仲極容易加速雪崩同山火蔓延！',
+        hints: ['氣流翻過高山背風面下沉急速升溫', '山下幾小時內突然變極熱極乾燥', '好似大自然開咗部巨型熱風筒']
+      },
+      {
+        id: 'sa07', cat: 'space', difficulty: 3,
+        term: '冰震', subtitle: 'Cryoseism',
+        directions: ['極寒地質', '海洋聲納', '冰箱故障'],
+        shortAnswer: '唔係板塊移動引起嘅地震！而係極端寒流突然襲擊時，地下滲飽水嘅泥土同岩石瞬間急凍膨脹爆裂，發出似爆炸巨響同地面震動嘅現象。',
+        fullAnswer: '常見於加拿大、北歐同美國北部嚴冬深夜：當氣溫喺幾小時內急跌落零下二十度，地下水結冰體積脹大撐裂岩層，住戶會喺半夜聽到屋底傳來似開炮咁嘅巨響兼成間屋震一震，但影響範圍細而且通常唔會造成樓宇倒塌。',
+        hints: ['非板塊地震，係地下水急凍膨脹撐裂地層', '嚴寒深夜會發出巨響兼輕微地面震動', '常見於北歐與北美極寒寒流期間']
+      },
+      {
+        id: 'sa08', cat: 'space', difficulty: 2,
+        term: '火彩虹', subtitle: 'Fire Rainbow',
+        directions: ['大氣光學', '火山噴發', '油污折射'],
+        shortAnswer: '既唔關火事亦唔係落雨後嘅彩虹！學名叫「環地平弧」，係高空捲雲入面數以億計片狀六角冰晶折射高角度陽光，喺雲層上燒出一大片七彩火焰雲！',
+        fullAnswer: '要見到火彩虹條件極為苛刻：太陽高度角必須大過 58 度，而且高空啱啱好要有水平排列整齊嘅薄捲雲冰晶。陽光穿過冰晶折射出極鮮豔水平七彩帶，睇落就好似成片白雲燒起彩虹烈火一樣夢幻！',
+        hints: ['學名「環地平弧」，唔關火事', '高空捲雲水平冰晶折射高角度陽光', '望落似成片雲燒出七彩烈火']
+      },
+      {
+        id: 'sa09', cat: 'space', difficulty: 2,
+        term: '尼莫點', subtitle: 'Point Nemo',
+        directions: ['海洋地理', '深海潛艇', '卡通地標'],
+        shortAnswer: '地球表面距離任何一塊陸地都最遙遠嘅南太平洋「海洋難抵極」——最近嘅荒島都遠喺 2,688 公里外，所以距離呢度最近嘅人類經常係頭頂 400 公里嘅國際太空站太空人！',
+        fullAnswer: '以科幻小說《海底兩萬里》尼莫船長命名（拉丁文 Nemo 解作「無人」）。因為方圓幾千公里毫無人煙兼洋流貧瘠少生物，各國航太機構索性將尼莫點當成「太空船墳場」，已經有超過二百幾件退役太空站同衛星受控墜落喺呢度海底。',
+        hints: ['地球距離陸地最遙遠嘅南太平洋一點', '有時最近人類竟然係國際太空站太空人', '係各國退役衛星嘅「太空船墳場」']
+      },
+      {
+        id: 'sa10', cat: 'space', difficulty: 1,
+        term: '白夜現象', subtitle: 'Midnight Sun',
+        directions: ['極地天文', '光害污染', '失眠醫學'],
+        shortAnswer: '南北極圈及高緯度地區喺夏天出現嘅自然奇觀：因為地球自轉軸傾斜，太陽到咗午夜十二點都唔會完全跌落地平線，成晚天光光好似黃昏咁！',
+        fullAnswer: '喺挪威北部、冰島或者阿拉斯加嘅仲夏，你可以凌晨兩點喺太陽底下打高爾夫球！相反一去到冬天就會變成連續幾個禮拜見唔到太陽嘅「極夜」，當地人需要靠厚遮光窗簾同抗抑鬱燈適應作息。',
+        hints: ['高緯度極地夏天午夜太陽仍唔落山', '成因係地球自轉軸傾斜23.5度', '凌晨兩點依然天光光']
+      },
+
+      // --- 🏙️ 建築、城市與交通 (10) ---
+      {
+        id: 'ar11', cat: 'arch', difficulty: 2,
+        term: '渴望之路', subtitle: 'Desire Path',
+        directions: ['城市規劃', '徒步朝聖', '心理測驗'],
+        shortAnswer: '公園草地或空地上原本冇鋪路，但因為太多行人貪近路日踩夜踩，最後硬生生踩出嚟一條光禿禿嘅泥巴捷徑！',
+        fullAnswer: '城市設計師好鍾意觀察渴望之路，因為佢最誠實反映咗原本官方設計嘅行人路繞得太遠唔夠人性化！有唔少聰明嘅歐美大學起新校園時索性一開始只種草唔鋪石磚，等學生踩半年睇清大家最鍾意行邊條線，再順住條渴望之路鋪靚佢！',
+        hints: ['草地上俾無數行人貪捷徑踩出嚟嘅泥路', '反映原本規劃嘅路太繞遠唔人性化', '有大學會先等學生踩出線再照鋪路']
+      },
+      {
+        id: 'ar12', cat: 'arch', difficulty: 2,
+        term: '敵意建築', subtitle: 'Hostile Architecture',
+        directions: ['都市設計', '軍事堡壘', '抗震結構'],
+        shortAnswer: '又稱防禦性城市設計：公共空間刻意喺長凳中間加扶手、斜坡位加金屬釘或整到張凳好斜，暗中阻止露宿者瞓覺、滑板友玩嘢或市民久留！',
+        fullAnswer: '你一定見過但未必知佢個名！例如地鐵站斜到企唔穩嘅「靠背凳」、商業大廈花槽邊一排排凸起嘅圓錐粒、甚至喺天橋底播刺耳古典音樂或高頻聲，都係透過物理設計默默趕走不受歡迎行為，常引發人情味同公共空間權利爭議。',
+        hints: ['刻意設計阻止躺臥、滑板或逗留嘅設施', '例：長凳中間加扶手、花槽加金屬釘', '又稱防禦性設計，常引發城市倫理爭議']
+      },
+      {
+        id: 'ar13', cat: 'arch', difficulty: 1,
+        term: '幽靈塞車', subtitle: 'Phantom Traffic Jam',
+        directions: ['交通流力學', '都市傳說', '訊號干擾'],
+        shortAnswer: '高速公路上前面根本冇撞車、冇修路亦冇收窄，但成條龍竟然莫名其妙塞死晒，原來只係幾分鐘前有一架車突然踩咗一腳急煞引發骨牌連鎖反應！',
+        fullAnswer: '日本物理學家曾搵二十幾架車喺圓形跑道等速兜圈實驗：只要有一個人反應慢少少踩深咗腳迫力，後面架車要煞得更急，呢股「煞車衝擊波」會向後不斷放大傳播，就算肇事第一架車一早走咗，後面條車龍仲會無故塞多半個鐘！',
+        hints: ['無撞車無修路卻無端端大塞車', '一架車突然急煞觸發向後放大嘅煞車波', '就算元兇走咗條龍仲會繼續塞']
+      },
+      {
+        id: 'ar14', cat: 'arch', difficulty: 3,
+        term: '布雷斯悖論', subtitle: "Braess's Paradox",
+        directions: ['路網交通', '數學幾何', '橋樑負重'],
+        shortAnswer: '反直覺交通數學現象：喺塞車嘅城市路網入面「花大錢起多一條新捷徑馬路」，結果因為所有司機一窩蜂轉行新路，反而令全城每個人嘅行車時間變得更塞更慢！',
+        fullAnswer: '1968 年德國數學家布雷斯證明，現實世界真係出現過相反奇蹟——南韓首爾拆走市中心嘅清溪川高架橋改建成公園、紐約封閉時代廣場部分車道之後，原本以為會交通癱瘓，點知整體交通竟然比以前更順暢！',
+        hints: ['加建一條新捷徑反而令整體交通更塞', '司機各自揀最私利路線引致集體變慢', '首爾拆高架橋後反而變順暢係實例']
+      },
+      {
+        id: 'ar15', cat: 'arch', difficulty: 1,
+        term: '十五分鐘城市', subtitle: '15-Minute City',
+        directions: ['都市規劃', '快閃市集', '地鐵班次'],
+        shortAnswer: '近年爆紅嘅現代城市規劃理念：重新編排社區佈局，令每位居民由屋企出發，靠步行或踩單車十五分鐘內就解決晒返工、買餸、睇醫生、返學同娛樂！',
+        fullAnswer: '由巴黎索邦大學教授提出並被巴黎市長大力推行，目標係打破舊式「返工喺市中心、瞓覺喺遠郊」嘅長途通勤模式，大幅減少私家車碳排放、活化鄰里社區小店同把馬路空間還俾行人。',
+        hints: ['步行或單車15分鐘內滿足全部日常所需', '減少長途跨區通勤同私家車依賴', '巴黎近年大力推行嘅現代都市理念']
+      },
+      {
+        id: 'ar16', cat: 'arch', difficulty: 2,
+        term: '狹管效應', subtitle: 'Venturi Street Effect',
+        directions: ['高樓風場', '地鐵通風', '音樂廳聲學'],
+        shortAnswer: '當強風由開闊地帶吹入兩幢摩天大廈之間窄窄嘅縫隙或街谷時，氣流被擠壓突然急速加快，令大廈樓下明明市區天晴都吹到你連遮都反埋！',
+        fullAnswer: '原理源自流體力學文丘里效應（好似捏住水管口啲水會噴得更急一樣）。高樓林立嘅商業區同屏風樓之間最常見，規劃師喺起超摩天大樓前必須做風洞測試，否則大風日子行人喺樓下隨時俾怪風吹跌！',
+        hints: ['風吹入兩座高樓窄縫時突然急速加強', '好似捏住水管口令水流噴得更急', '商業區摩天樓下經常吹到人反遮']
+      },
+      {
+        id: 'ar17', cat: 'arch', difficulty: 2,
+        term: '煙囪效應', subtitle: 'Stack Effect',
+        directions: ['建築通風', '火山氣流', '輪船鍋爐'],
+        shortAnswer: '高樓大廈內部嘅熱空氣因為密度低向上升，從頂層排出同時由底層大堂拼命抽入冷空氣，形成股強勁嘅垂直向上氣流，有時大到連大堂玻璃門都推唔開！',
+        fullAnswer: '冬天開暖氣嘅超高層摩天樓特別明顯：升降機槽同樓梯間會變成一支超級大煙囪，發出呼呼怪聲兼消耗大量冷暖氣電力，所以大廈門口常要裝「旋轉門」鎖住氣壓；而一旦發生火警，煙囪效應亦會令濃煙極速攻上頂樓。',
+        hints: ['大樓內熱空氣上升令升降機槽變大煙囪', '底層狂抽風有時連大堂門都難推開', '大廈裝旋轉門其中一個目的就係防佢']
+      },
+      {
+        id: 'ar18', cat: 'arch', difficulty: 2,
+        term: '飛扶壁', subtitle: 'Flying Buttress',
+        directions: ['哥德式建築', '航空翼面', '橋樑鋼纜'],
+        shortAnswer: '中世紀歐洲哥德式大教堂（如巴黎聖母院）外牆伸出嚟嘅一條條優雅「空中石拱支架」，負責將超高拱頂向外撐開嘅巨大重量斜斜導入地面，令牆身可以鑿出超大塊彩繪玻璃窗！',
+        fullAnswer: '以前教堂石牆要起得又厚又實先頂得住天花板重量，搞到室內好暗。建築師發明將支撐骨骼搬出外牆變成凌空跨過側廊嘅「飛扶壁」，解放咗牆身承重壓力，先造就出既高聳輕盈又金碧輝煌嘅彩窗大教堂！',
+        hints: ['哥德式大教堂外牆凌空伸出嘅石拱支架', '負責斜向承托超高屋頂推力落地', '巴黎聖母院外牆標誌性結構，令教堂可裝大彩窗']
+      },
+      {
+        id: 'ar19', cat: 'arch', difficulty: 2,
+        term: '綠波帶', subtitle: 'Green Wave',
+        directions: ['交通號誌', '環保運動', '海浪能源'],
+        shortAnswer: '交通部門精密計算一條主幹道上連串紅綠燈嘅轉燈時間差：只要司機跟住建議車速行駛，就會神奇地「過完一個綠燈下一個又啱啱轉綠燈」，一路順風唔使停！',
+        fullAnswer: '喺歐美同亞洲大城市廣泛應用，連荷蘭哥本哈根仲有專門為「踩單車時速 20 公里」而設嘅單車綠波帶！成功協調綠波帶可以大幅減少車隊頻密煞車起步，唔止慳時間仲大大減低廢氣排放。',
+        hints: ['協調沿路紅綠燈時間差形成連續綠燈', '保持指定車速就可以一路暢通唔使停', '哥本哈根仲設有單車專用綠波帶']
+      },
+      {
+        id: 'ar20', cat: 'arch', difficulty: 2,
+        term: '誘導需求', subtitle: 'Induced Demand',
+        directions: ['交通經濟', '商場動線', '電力調度'],
+        shortAnswer: '城市交通魔咒：政府見條高速公路塞車於是擴闊加多幾條行車線，點知條路闊咗反而吸引原本搭地鐵或唔出門嘅人全部揸車出嚟，結果幾年內塞得同以前一模一樣！',
+        fullAnswer: '經濟學解釋係當供應（行車空間）增加、時間成本暫時下降時，潛在需求就會被誘發釋放，迅速填滿晒所有新路面。所以交通規劃界流傳一句名言：「靠擴闊馬路去解決塞車，就好似靠放鬆皮帶去解決肥胖一樣！」',
+        hints: ['擴闊馬路反而吸引更多人揸車好快再塞爆', '增加供應暫時降低成本會誘發新需求', '名言比喻似靠放鬆皮帶嚟減肥']
+      },
+
+      // --- 🔢 數學、邏輯與哲學 (10) ---
+      {
+        id: 'ma01', cat: 'math', difficulty: 1,
+        term: '奧卡姆剃刀', subtitle: "Occam's Razor",
+        directions: ['邏輯哲學', '中世紀理髮', '外科手術'],
+        shortAnswer: '哲學與科學解題原則：「如果幾個解釋都能夠講得通同一件事，最簡單、唔需要加太多額外假設嗰個解釋，通常最接近真相！」',
+        fullAnswer: '以 14 世紀英格蘭邏輯學家奧卡姆的威廉命名，比喻好似用一把鋒利剃刀「剃走所有多餘唔必要嘅假設」。例如見地下濕晒，最簡單解釋係剛才落過雨，而唔係「外星人專登空投咗一噸水再隱形走咗」。',
+        hints: ['多個解釋之中通常最簡單嗰個最可信', '比喻用剃刀剃走多餘無謂假設', '14世紀邏輯學家提出嘅科學原則']
+      },
+      {
+        id: 'ma02', cat: 'math', difficulty: 1,
+        term: '忒修斯之船', subtitle: 'Ship of Theseus',
+        directions: ['身份哲學', '古希臘造船', '海事保險'],
+        shortAnswer: '流傳二千年嘅哲學悖論：一艘古木船每塊木板爛咗就逐塊換新，換到最後成隻船冇一塊木係原本嘅——問佢究竟仲算唔算係原本嗰隻船？',
+        fullAnswer: '更燒腦嘅延伸版係：如果有人執起所有換落嚟嘅舊木板，喺隔離重新砌返一隻一模一樣嘅木船，咁兩隻船究竟邊隻先係真正嘅「忒修斯之船」？呢個思考實驗常被用嚟探討人體細胞更新、品牌傳承同人工智能意識！',
+        hints: ['木船零件逐塊換晒後仲算唔算原本隻船', '古希臘流傳二千年嘅身份認同哲學題', '延伸問：用換落嚟舊木砌番隻邊隻先係真']
+      },
+      {
+        id: 'ma03', cat: 'math', difficulty: 2,
+        term: '生日悖論', subtitle: 'Birthday Paradox',
+        directions: ['機率數學', '曆法誤差', '心理巧合'],
+        shortAnswer: '反直覺機率現象：一間房入面只需要有「23 個人」，當中至少有兩個人係同月同日生日嘅機率竟然已經超過 50%！去到 70 人更超過 99.9%！',
+        fullAnswer: '大家憑直覺成日諗一年有 365 日，點會咁易撞？其實盲點在於你唔係淨係搵「同你撞生日」嘅人，而係 23 個人之間任意兩兩配對總共有 253 對組合，每對都有機會撞中，所以機率比直覺高出幾倍！',
+        hints: ['一間房只需23人，撞同日生日機率已過半', '唔係同指定一人撞，係253對兩兩配對', '經典反直覺機率數學現象']
+      },
+      {
+        id: 'ma04', cat: 'math', difficulty: 3,
+        term: '辛普森悖論', subtitle: "Simpson's Paradox",
+        directions: ['統計學陷阱', '卡通預言', '經濟週期'],
+        shortAnswer: '令人睇到 R 爆頭嘅統計奇景：同一份數據分開每組睇全部係「A 勝過 B」，但一將所有組別合併埋一齊算總平均，結果竟然神奇大反轉變成「B 勝過 A」！',
+        fullAnswer: '1973 年加州大學柏克萊分校曾因總錄取率男高女低被控性別歧視，但一拆開每個學系逐科睇，竟然大部分學系女仔錄取率仲高過男仔！原因係女仔較多報讀競爭極烈嘅低錄取率學系，合併加權後就產生咗完全相反嘅統計假象。',
+        hints: ['分組睇 A 全部贏 B，合併睇卻變 B 贏 A', '因各組樣本比例唔同造成統計假象', '經典實例係柏克萊大學招生性別數據']
+      },
+      {
+        id: 'ma05', cat: 'math', difficulty: 1,
+        term: '倖存者偏差', subtitle: 'Survivorship Bias',
+        directions: ['統計邏輯', '荒島求生', '演化學說'],
+        shortAnswer: '只係睇到成功留低或返到嚟嘅樣本，完全忽略咗沉默死去或失敗消失嘅大多數，結果得出完全錯晒方向嘅結論！',
+        fullAnswer: '最著名二戰實例：美軍統計飛返基地嘅戰機彈孔，發現機翼同機尾中彈最多，原本想喺嗰度加厚裝甲；點知數學家沃爾德一語點醒——呢啲機中晒呢啲位都仲飛得返嚟，真正要加厚裝甲嘅其實係「返到嚟嘅機完全冇彈孔嘅引擎同駕駛艙」，因為中咗嗰度嘅機一早墜毀返唔到嚟！',
+        hints: ['只睇成功留低樣本而忽略失敗消失者', '二戰戰機應加固「冇彈孔」引擎位', '常被用嚟拆穿「讀書無用論」等偏見']
+      },
+      {
+        id: 'ma06', cat: 'math', difficulty: 2,
+        term: '電梯悖論', subtitle: 'Elevator Paradox',
+        directions: ['機率與排隊', '大廈機械', '失重體感'],
+        shortAnswer: '住喺大廈接近頂樓嘅人總係覺得每次等𨋢都只見到𨋢向上升，住近低層嘅人就總覺得𨋢成日向下落——其實唔係你黑仔，而係純粹數學空間機率造成！',
+        fullAnswer: '如果你企喺 30 樓大廈嘅 2 樓等𨋢，部𨋢絕大部分時間都喺你頭頂（3 至 30 樓）運作緊，所以佢經過你嗰層時十次有九次都係由上而下落去大堂；相反住 29 樓就會成日見到𨋢升上嚟！',
+        hints: ['低層等𨋢總見𨋢向下、高層總見𨋢向上', '唔關黑仔事，係樓層上下比例機率', '因為架𨋢多數時間喺樓層多嗰邊行緊']
+      },
+      {
+        id: 'ma07', cat: 'math', difficulty: 2,
+        term: '費米悖論', subtitle: 'Fermi Paradox',
+        directions: ['外星文明探索', '粒子物理', '核反應爐'],
+        shortAnswer: '物理學家費米喺午飯閒聊時拋出嘅宇宙終極靈魂拷問：「銀河系有幾千億粒恆星同無數宜居行星，按機率應該一早遍地外星文明，咁點解佢哋全部唔見晒人影？」',
+        fullAnswer: '矛盾在於「理論上外星文明存在機率極高」同「人類至今搵唔到任何外星證據」之間嘅巨大落差。科學界同科幻迷提出咗幾十個腦洞大開解釋：包括大過濾器（文明遲早自我毀滅）、動物園假說（佢哋偷偷觀察我哋唔出聲），或者我哋根本係宇宙最早一批生命！',
+        hints: ['宇宙咁大應該好多外星人，點解一個都唔見', '物理學家費米1950年午飯靈魂拷問', '引伸出大過濾器、動物園假說等猜想']
+      },
+      {
+        id: 'ma08', cat: 'math', difficulty: 2,
+        term: '無限猴子定理', subtitle: 'Infinite Monkey Theorem',
+        directions: ['機率理論', '靈長類實驗', '打字機史'],
+        shortAnswer: '數學機率思想實驗：如果俾一隻馬騮喺打字機前面無限時間隨機亂撳掣，佢終有一日幾乎肯定可以一字不差咁打出全套《莎士比亞全集》！',
+        fullAnswer: '呢個唔係話馬騮識寫作，而係用嚟解釋「無限時間」之下，任何機率大於零嘅超罕見事件最終都會必然發生。不過數學家計過，如果只限宇宙現有年齡，就算塞滿成個地球咁多隻馬騮日夜狂打，連打出一頁《哈姆雷特》嘅機率都幾乎係零！',
+        hints: ['馬騮無限時間亂打字必可打出莎翁全集', '說明無限時間下極微機率事終會發生', '純數學機率思想實驗而非真實動物實驗']
+      },
+      {
+        id: 'ma09', cat: 'math', difficulty: 2,
+        term: '公地悲劇', subtitle: 'Tragedy of the Commons',
+        directions: ['博弈與資源', '英國歷史劇', '農業稅改'],
+        shortAnswer: '當一片公共免費資源（例如公用牧場、公海魚群）冇人管制時，每個人出於理性私利都會盡量多攞多用，最後搞到成片資源極速枯竭全體一齊攬炒！',
+        fullAnswer: '1968 年生態學家哈丁以公共草地放羊為例：牧民每多放一隻羊，賺到嘅錢 100% 歸自己，但草地被食禿嘅損失由全村平分，結果人人都狂加羊，好快連一棵草都冇晒！現代過度捕撈、濫排溫室氣體同公用廁所污糟都係公地悲劇。',
+        hints: ['無管制公共資源人人搶用最終齊齊攬炒', '源自公共牧場放羊食禿晒啲草嘅比喻', '現代例子：過度捕撈、氣候變遷']
+      },
+      {
+        id: 'ma10', cat: 'math', difficulty: 2,
+        term: '漢隆剃刀', subtitle: "Hanlon's Razor",
+        directions: ['處世邏輯', '工業刀具', '偵探推理'],
+        shortAnswer: '一句超減壓嘅人間處世邏輯金句：「凡係可以用『對方一時蠢咗、大意或者無心之失』解釋到嘅事，就唔好急住認定佢係『出於惡意針對你』！」',
+        fullAnswer: '同「奧卡姆剃刀」齊名嘅現代格言。無論係同事唔記得覆你 Email、網購寄錯貨定朋友遲到，大多數令人火滾嘅烏龍其實只係對方忙中有錯、疏忽或溝通誤會，而唔係精心策劃嘅陰謀——記得呢句可以少好多內耗！',
+        hints: ['能用無心大意解釋嘅事就別歸咎惡意', '與奧卡姆剃刀齊名嘅現代處世邏輯', '提醒大家多數烏龍係疏忽而非陰謀']
       }
     ];
 
@@ -1233,12 +1737,12 @@
       // Game Settings
       settings: {
         totalRounds: 5, // 0 = unlimited
-        peekSeconds: 9,
+        peekSeconds: 15, // 預設 15 秒讓老實人睇卡背
         speakSeconds: 45, // 0 = no limit
         shutUpPerRound: 1, // 1, 2, 99
         answerMode: 'full', // 'full' (長版詳細) | 'short' (短版燒腦)
         difficultyFilter: 0, // 0 = 全部, 1 | 2 | 3
-        enabledCats: ['psych', 'econ', 'lang', 'nature', 'hist', 'tech', 'custom']
+        enabledCats: ['psych', 'econ', 'lang', 'nature', 'hist', 'tech', 'food', 'sport', 'art', 'space', 'arch', 'math', 'custom']
       },
 
       // Players & Moderation
@@ -1325,10 +1829,27 @@
       return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
     }
 
+    function secureRandomInt(max) {
+      if (max <= 1) return 0;
+      try {
+        if (window.crypto && typeof window.crypto.getRandomValues === 'function') {
+          const limit = Math.floor(0x100000000 / max) * max;
+          const buf = new Uint32Array(1);
+          let val = 0;
+          do {
+            window.crypto.getRandomValues(buf);
+            val = buf[0];
+          } while (val >= limit);
+          return val % max;
+        }
+      } catch (_) {}
+      return Math.floor(Math.random() * max);
+    }
+
     function fisherYates(arr) {
       const a = arr.slice();
       for (let i = a.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
+        const j = secureRandomInt(i + 1);
         [a[i], a[j]] = [a[j], a[i]];
       }
       return a;
@@ -2289,11 +2810,11 @@
       SFX.unlock();
       SFX.win();
 
-      // Reset session scores (keep or fresh? Fresh match resets session & player scores for fair match)
+      // Reset session scores & randomize starting judge offset
       state.gameSession = {
         active: true,
         roundNum: 0,
-        judgeOrderIdx: 0,
+        judgeOrderIdx: secureRandomInt(state.players.length),
         questionQueue: fisherYates(getEligibleQuestions()),
         scores: {},
         round: null
@@ -2334,10 +2855,10 @@
       const judge = state.players[state.gameSession.judgeOrderIdx % state.players.length];
       state.gameSession.judgeOrderIdx += 1;
 
-      // Shuffle non-judge players for speaking order & randomly pick 1 Realupper
+      // Shuffle non-judge players for speaking order & independently draw a fresh random Realupper every round!
       const nonJudges = state.players.filter(p => p.id !== judge.id);
       const speakers = fisherYates(nonJudges.map(p => p.id));
-      const realPlayerId = speakers[Math.floor(Math.random() * speakers.length)];
+      const realPlayerId = nonJudges[secureRandomInt(nonJudges.length)].id;
 
       const rawDirs = Array.isArray(question.directions) && question.directions.length
         ? question.directions.slice(0, 3)
@@ -2964,11 +3485,12 @@
                   </select>
                 </div>
                 <div class="bg-slate-900/80 rounded-2xl p-3 border border-white/10">
-                  <div class="text-[11px] font-bold text-slate-400 mb-1">偷睇備戰倒數</div>
+                  <div class="text-[11px] font-bold text-slate-400 mb-1">老實人睇卡背時間</div>
                   <select onchange="updateSetting('peekSeconds', Number(this.value))" class="w-full bg-transparent text-cyan-300 font-black text-sm focus:outline-none">
-                    <option value="9" ${state.settings.peekSeconds === 9 ? 'selected' : ''}>經典 9 秒</option>
-                    <option value="15" ${state.settings.peekSeconds === 15 ? 'selected' : ''}>寬鬆 15 秒</option>
-                    <option value="20" ${state.settings.peekSeconds === 20 ? 'selected' : ''}>新手 20 秒</option>
+                    <option value="9" ${state.settings.peekSeconds === 9 ? 'selected' : ''}>快節奏 9 秒</option>
+                    <option value="15" ${state.settings.peekSeconds === 15 ? 'selected' : ''}>預設 15 秒</option>
+                    <option value="20" ${state.settings.peekSeconds === 20 ? 'selected' : ''}>寬鬆 20 秒</option>
+                    <option value="30" ${state.settings.peekSeconds === 30 ? 'selected' : ''}>充裕 30 秒</option>
                     <option value="0" ${state.settings.peekSeconds === 0 ? 'selected' : ''}>手動不限時</option>
                   </select>
                 </div>
@@ -3015,11 +3537,20 @@
               </div>
 
               <!-- Category Chips -->
-              <div class="flex flex-wrap gap-1.5 pt-1">
-                ${Object.entries(CATEGORIES).map(([key, meta]) => {
-                  const active = state.settings.enabledCats.includes(key);
-                  return `<button onclick="toggleCategory('${key}')" class="px-3 py-1 rounded-full text-xs font-extrabold border transition ${active ? 'bg-cyan-500/25 border-cyan-400 text-cyan-200' : 'bg-slate-900/60 border-white/10 text-slate-500'}">${meta.label}</button>`;
-                }).join('')}
+              <div class="space-y-1.5 pt-1">
+                <div class="flex items-center justify-between text-[11px]">
+                  <span class="font-bold text-slate-400">🗂️ 題目種類（共 12 大全球主題＋自訂）</span>
+                  <div class="flex gap-1.5">
+                    <button onclick="selectAllCategories()" class="px-2 py-0.5 rounded-md bg-slate-800 hover:bg-slate-700 text-cyan-300 font-bold">全選</button>
+                    <button onclick="pickRandomCategories(4)" class="px-2 py-0.5 rounded-md bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold">🎲 隨機4類</button>
+                  </div>
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                  ${Object.entries(CATEGORIES).map(([key, meta]) => {
+                    const active = state.settings.enabledCats.includes(key);
+                    return `<button onclick="toggleCategory('${key}')" class="px-2.5 py-1 rounded-full text-xs font-extrabold border transition ${active ? 'bg-cyan-500/25 border-cyan-400 text-cyan-200' : 'bg-slate-900/60 border-white/10 text-slate-500'}">${meta.label}</button>`;
+                  }).join('')}
+                </div>
               </div>
 
               <!-- Start Button -->
@@ -3520,6 +4051,20 @@
       }
       SFX.click();
       renderAdminStage();
+    };
+
+    window.selectAllCategories = function() {
+      state.settings.enabledCats = Object.keys(CATEGORIES);
+      SFX.click();
+      renderAdminStage();
+    };
+
+    window.pickRandomCategories = function(count = 4) {
+      const builtIn = Object.keys(CATEGORIES).filter(k => k !== 'custom');
+      state.settings.enabledCats = fisherYates(builtIn).slice(0, count);
+      SFX.click();
+      renderAdminStage();
+      showToast(`🎲 已隨機挑選 ${count} 個題目種類！`, 'info');
     };
 
     // =========================================================================
